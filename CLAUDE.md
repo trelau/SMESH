@@ -45,6 +45,7 @@ The `COMPONENTS` table at the top of `prepare.py` says what each generated direc
 - Netgen also gets `netgen62ForSalome.patch`, which ships inside the NETGENPlugin tarball and is applied before this repository's patches.
 - Most patches remove SALOME dependencies this build does not provide: CORBA, MED/MEDCoupling, Qt, GEOMAlgo, and the SALOME study. Upstream handles OCCT version differences itself with `OCC_VERSION_LARGE` guards.
 - The others export symbols that SALOME only uses inside one library but programs need here: the Netgen STL functions used by `NETGENPlugin_Remesher_2D`, and the class `NETGENPlugin_NETGEN_2D_ONLY`.
+- One is for macOS, which SALOME does not support: `NETGENPlugin_Mesher.hxx` gets `getcwd` in place of the glibc-only `get_current_dir_name`.
 
 ## Upstream sources
 
