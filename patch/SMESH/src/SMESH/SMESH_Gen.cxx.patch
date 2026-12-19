@@ -1,0 +1,99 @@
+diff --git a/src/SMESH/SMESH_Gen.cxx b/src/SMESH/SMESH_Gen.cxx
+--- a/src/SMESH/SMESH_Gen.cxx
++++ b/src/SMESH/SMESH_Gen.cxx
+@@ -29,7 +29,6 @@
+ //
+ #include "SMESH_Gen.hxx"
+ 
+-#include "SMESH_DriverMesh.hxx"
+ #include "SMDS_Mesh.hxx"
+ #include "SMDS_MeshElement.hxx"
+ #include "SMDS_MeshNode.hxx"
+@@ -51,8 +50,6 @@
+ #include "memoire.h"
+ #include <functional>
+ 
+-#include <QString>
+-#include <QProcess>
+ 
+ #ifdef WIN32
+   #include <windows.h>
+@@ -301,58 +298,7 @@ const std::function<void(SMESH_subMesh*,
+ 
+ void SMESH_Gen::send_mesh(SMESH_Mesh& aMesh, std::string file_name)
+ {
+-#ifndef WIN32
+-  SMESH_ParallelMesh& aParMesh = dynamic_cast<SMESH_ParallelMesh&>(aMesh);
+-  // Calling run_mesher
+-  // Path to mesher script
+-  fs::path send_files = fs::path(std::getenv("SMESH_ROOT_DIR"))/
+-  fs::path("bin")/
+-  fs::path("salome")/
+-  fs::path("send_files.py");
+-
+-  std::string s_program="python3";
+-  std::list<std::string> params;
+-  params.push_back(send_files.string());
+-  params.push_back(file_name);
+-  params.push_back("--resource="+aParMesh.GetResource());
+-
+-  // log file
+-  fs::path log_file=aParMesh.GetTmpFolder() / fs::path("copy.log");
+-  QString out_file = log_file.string().c_str();
+-
+-  // Building arguments for QProcess
+-  QString program = QString::fromStdString(s_program);
+-  QStringList arguments;
+-  for(auto arg : params){
+-    arguments << arg.c_str();
+-  }
+-
+-  std::string cmd = "";
+-  cmd += s_program;
+-  for(auto arg: params){
+-    cmd += " " + arg;
+-  }
+-  MESSAGE("Send files command: ");
+-  MESSAGE(cmd);
+-
+-  QProcess myProcess;
+-  myProcess.setProcessChannelMode(QProcess::MergedChannels);
+-  myProcess.setStandardOutputFile(out_file);
+-
+-  myProcess.start(program, arguments);
+-  // Waiting for process to finish (argument -1 make it wait until the end of
+-  // the process otherwise it just waits 30 seconds)
+-  bool finished = myProcess.waitForFinished(-1);
+-  int ret = myProcess.exitCode();
+-
+-  if(ret != 0 || !finished){
+-  // Run crashed
+-    std::string msg = "Issue with send_files: \n";
+-    msg += "See log for more details: " + log_file.string() + "\n";
+-    msg += cmd + "\n";
+-    throw SALOME_Exception(msg);
+-  }
+-#endif
++  throw SALOME_Exception("Meshing on remote machines is not available in this build of SMESH");
+ }
+ 
+ //=============================================================================
+@@ -402,18 +348,6 @@ bool SMESH_Gen::parallelComputeSubMeshes(
+       // Waiting for all threads for the previous type to end
+       aMesh.wait();
+ 
+-      std::string file_name="";
+-      if (previousShapeType == aParMesh.GetDumpElement())
+-        file_name = "Mesh"+std::to_string(aParMesh.GetParallelismDimension()-1)+"D.med";
+-
+-      if(file_name != "")
+-      {
+-        fs::path mesh_file = fs::path(aParMesh.GetTmpFolder()) / fs::path(file_name);
+-	      SMESH_DriverMesh::exportMesh(mesh_file.string(), aMesh, "MESH");
+-        if (aParMesh.GetParallelismMethod() == ParallelismMethod::MultiNode) {
+-          this->send_mesh(aMesh, mesh_file.string());
+-        }
+-      }
+       //Resetting threaded pool info
+       previousShapeType = shapeType;
+     }

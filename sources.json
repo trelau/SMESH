@@ -1,0 +1,32 @@
+{
+  "smesh": {
+    "version": "9.16.0",
+    "url": "https://github.com/SalomePlatform/smesh/archive/refs/tags/V9_16_0.tar.gz",
+    "sha256": "477b6dcf53607d8c30206b2ac4b8861e6ab8b521e113f575df6e1635fd2885e5"
+  },
+  "kernel": {
+    "version": "9.16.0",
+    "url": "https://github.com/SalomePlatform/kernel/archive/refs/tags/V9_16_0.tar.gz",
+    "sha256": "2437fc47f191242b02ca79986af61020dc3b55d5f98b2749b1276833fd2f0900"
+  },
+  "salome_bootstrap": {
+    "version": "9.16.0",
+    "url": "https://github.com/SalomePlatform/salome_bootstrap/archive/refs/tags/V9_16_0.tar.gz",
+    "sha256": "8c03c085607eae9b85ef242726fbef91a92c983241c0995616101aedf216d503"
+  },
+  "geom": {
+    "version": "9.16.0",
+    "url": "https://github.com/SalomePlatform/geom/archive/refs/tags/V9_16_0.tar.gz",
+    "sha256": "704c20d86ee24c7d35ebf8b23127a9092cdbabb0ecc35ad7fceb63bb4b9768e6"
+  },
+  "netgenplugin": {
+    "version": "9.16.0",
+    "url": "https://github.com/SalomePlatform/netgenplugin/archive/refs/tags/V9_16_0.tar.gz",
+    "sha256": "7addc93a187c92686a407d63d1344f57ab8f16db67ff8b7297002e26499cf084"
+  },
+  "netgen": {
+    "version": "6.2.2101",
+    "url": "https://github.com/NGSolve/netgen/archive/refs/tags/v6.2.2101.tar.gz",
+    "sha256": "43a912ff128d6a5b0cd2c1e2ad9d1aafd6e6d69cf4c0419d8c1e9331009e8275"
+  }
+}

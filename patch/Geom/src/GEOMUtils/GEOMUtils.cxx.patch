@@ -1,0 +1,62 @@
+diff --git a/src/GEOMUtils/GEOMUtils.cxx b/src/GEOMUtils/GEOMUtils.cxx
+--- a/src/GEOMUtils/GEOMUtils.cxx
++++ b/src/GEOMUtils/GEOMUtils.cxx
+@@ -24,8 +24,6 @@
+ 
+ #include <GEOMUtils.hxx>
+ 
+-#include <GEOMAlgo_AlgoTools.hxx>
+-
+ #include <Utils_ExceptHandlers.hxx>
+ 
+ #include <Basics_OCCTVersion.hxx>
+@@ -1019,8 +1017,6 @@ bool GEOMUtils::FixShapeTolerance( TopoDS_Shape& shape,
+ {
+   ShapeFix_ShapeTolerance aSft;
+   aSft.LimitTolerance( shape, tolerance, tolerance, type );
+-  if (isExactAdjust)
+-    GEOMAlgo_AlgoTools::FixCurveOnSurfaceTolerances( shape );
+   Handle(ShapeFix_Shape) aSfs = new ShapeFix_Shape( shape );
+   aSfs->Perform();
+   shape = aSfs->Shape();
+@@ -1103,40 +1099,6 @@ TopoDS_Shape GEOMUtils::ReduceCompound( const TopoDS_Shape& shape )
+   return result;
+ }
+ 
+-//=======================================================================
+-//function : DefaultDeflection
+-//purpose  :
+-//=======================================================================
+-double GEOMUtils::DefaultDeflection()
+-{
+-  return GEOMAlgo_AlgoTools::DefaultDeflection();
+-}
+-
+-//=======================================================================
+-//function : MeshShape
+-//purpose  :
+-//=======================================================================
+-bool GEOMUtils::MeshShape( const TopoDS_Shape theShape,
+-                           const double theDeflection,
+-                           const bool theForced,
+-                           const double theAngleDeflection,
+-                           const bool isRelative,
+-                           const bool doPostCheck)
+-{
+-  return GEOMAlgo_AlgoTools::MeshShape(theShape, theDeflection, theForced,
+-                                       theAngleDeflection, isRelative, doPostCheck);
+-}
+-
+-//=======================================================================
+-//function : CheckTriangulation
+-//purpose  :
+-//=======================================================================
+-bool GEOMUtils::CheckTriangulation (const TopoDS_Shape& theShape)
+-{
+-  Standard_Real aHLRAngle = 0.349066;
+-  return GEOMAlgo_AlgoTools::MeshShape(theShape, DefaultDeflection(), false, aHLRAngle);
+-}
+-
+ //=======================================================================
+ //function : IsOpenPath
+ //purpose  : 

@@ -1,0 +1,29 @@
+diff --git a/src/SMESH/SMESH_Mesh.hxx b/src/SMESH/SMESH_Mesh.hxx
+--- a/src/SMESH/SMESH_Mesh.hxx
++++ b/src/SMESH/SMESH_Mesh.hxx
+@@ -42,7 +42,9 @@
+ #include <TopTools_IndexedDataMapOfShapeListOfShape.hxx>
+ #include <TopTools_ListOfShape.hxx>
+ 
++#ifdef WITH_MED
+ #include "MEDCouplingMemArray.hxx"
++#endif
+ 
+ #include <map>
+ #include <list>
+@@ -277,6 +279,7 @@ class SMESH_EXPORT SMESH_Mesh
+     TooLargeForExport(const char* format):runtime_error(format) {}
+   };
+ 
++#ifdef WITH_MED
+   MEDCoupling::MCAuto<MEDCoupling::DataArrayByte>
+     ExportMEDCoupling(const char*         theMeshName = NULL,
+                       bool                theAutoGroups = true,
+@@ -285,6 +288,7 @@ class SMESH_EXPORT SMESH_Mesh
+                       bool                theAddODOnVertices = false,
+                       double              theZTolerance = -1.,
+                       bool                theSaveNumbers = true);
++#endif
+ 
+   void ExportMED(const char *        theFile,
+                  const char*         theMeshName = NULL,

@@ -1,0 +1,126 @@
+diff --git a/src/SMESH/SMESH_Mesh.cxx b/src/SMESH/SMESH_Mesh.cxx
+--- a/src/SMESH/SMESH_Mesh.cxx
++++ b/src/SMESH/SMESH_Mesh.cxx
+@@ -44,8 +44,10 @@
+ #include "DriverDAT_W_SMDS_Mesh.h"
+ #include "DriverGMF_Read.hxx"
+ #include "DriverGMF_Write.hxx"
++#ifdef WITH_MED
+ #include "DriverMED_R_SMESHDS_Mesh.h"
+ #include "DriverMED_W_SMESHDS_Mesh.h"
++#endif
+ #include "DriverSTL_R_SMDS_Mesh.h"
+ #include "DriverSTL_W_SMDS_Mesh.h"
+ #include "DriverUNV_R_SMDS_Mesh.h"
+@@ -74,12 +76,8 @@
+ 
+ #include "Utils_ExceptHandlers.hxx"
+ 
+-#ifndef WIN32
+ #include <boost/thread/thread.hpp>
+ #include <boost/bind.hpp>
+-#else
+-#include <pthread.h>
+-#endif
+ 
+ #ifndef WIN32
+ #include <boost/filesystem.hpp>
+@@ -167,21 +165,10 @@ SMESH_Mesh::SMESH_Mesh():
+ 
+ namespace
+ {
+-#ifndef WIN32
+   void deleteMeshDS(SMESHDS_Mesh* meshDS)
+   {
+     delete meshDS;
+   }
+-#else
+-  static void* deleteMeshDS(void* meshDS)
+-  {
+-    SMESHDS_Mesh* m = (SMESHDS_Mesh*)meshDS;
+-    if(m) {
+-      delete m;
+-    }
+-    return 0;
+-  }
+-#endif
+ }
+ 
+ //=============================================================================
+@@ -228,12 +215,7 @@ SMESH_Mesh::~SMESH_Mesh()
+ 
+   if ( _meshDS ) {
+     // delete _meshDS, in a thread in order not to block closing a study with large meshes
+-#ifndef WIN32
+     boost::thread aThread(boost::bind( & deleteMeshDS, _meshDS ));
+-#else
+-    pthread_t thread;
+-    int result=pthread_create(&thread, NULL, deleteMeshDS, (void*)_meshDS);
+-#endif
+   }
+ }
+ 
+@@ -520,6 +502,7 @@ int SMESH_Mesh::UNVToMesh(const char* theFileName)
+ 
+ int SMESH_Mesh::MEDToMesh(const char* theFileName, const char* theMeshName)
+ {
++#ifdef WITH_MED
+   if ( _isShapeToMesh )
+     throw SALOME_Exception(LOCALIZED("a shape to mesh has already been defined"));
+   _isShapeToMesh = false;
+@@ -556,6 +539,9 @@ int SMESH_Mesh::MEDToMesh(const char* theFileName, const char* theMeshName)
+   _meshDS->CompactMesh();
+ 
+   return (int) status;
++ #else
++  return 0;
++ #endif
+ }
+ 
+ //=======================================================================
+@@ -1494,6 +1480,7 @@ void SMESH_Mesh::exportMEDCommmon(DriverMED_W_SMESHDS_Mesh& theWriter,
+                                   double                    theZTolerance,
+                                   bool                      theSaveNumbers)
+ {
++#ifdef WITH_MED
+   Driver_Mesh::Status status = Driver_Mesh::DRS_OK;
+ 
+   SMESH_TRY;
+@@ -1553,6 +1540,7 @@ void SMESH_Mesh::exportMEDCommmon(DriverMED_W_SMESHDS_Mesh& theWriter,
+ 
+   if ( status == Driver_Mesh::DRS_TOO_LARGE_MESH )
+     throw TooLargeForExport("MED");
++#endif
+ }
+ 
+ //================================================================================
+@@ -1560,7 +1548,7 @@ void SMESH_Mesh::exportMEDCommmon(DriverMED_W_SMESHDS_Mesh& theWriter,
+  * Same as SMESH_Mesh::ExportMED except for \a file and \a theVersion
+  */
+ //================================================================================
+-
++#ifdef WITH_MED
+ MEDCoupling::MCAuto<MEDCoupling::DataArrayByte>
+ SMESH_Mesh::ExportMEDCoupling(const char*         theMeshName,
+                               bool                theAutoGroups,
+@@ -1575,6 +1563,7 @@ SMESH_Mesh::ExportMEDCoupling(const char*         theMeshName,
+                           theAddODOnVertices, theZTolerance, theSaveNumbers);
+   return writer.getData();
+ }
++#endif
+ 
+ //================================================================================
+ /*!
+@@ -1611,10 +1600,12 @@ void SMESH_Mesh::ExportMED(const char *        theFile,
+                            double              theZTolerance,
+                            bool                theSaveNumbers)
+ {
++#ifdef WITH_MED
+   MESSAGE("MED_VERSION:"<< theVersion);
+   DriverMED_W_SMESHDS_Mesh writer;
+   writer.SetFile( theFile, theVersion );
+   this->exportMEDCommmon( writer, theMeshName, theAutoGroups, theMeshPart, theAutoDimension, theAddODOnVertices, theZTolerance, theSaveNumbers );
++#endif
+ }
+ 
+ //================================================================================

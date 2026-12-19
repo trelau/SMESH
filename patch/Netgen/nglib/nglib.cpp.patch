@@ -1,0 +1,12 @@
+diff --git a/nglib/nglib.cpp b/nglib/nglib.cpp
+--- a/nglib/nglib.cpp
++++ b/nglib/nglib.cpp
+@@ -550,7 +550,7 @@ namespace nglib
+ 
+ 
+    NgArray<STLReadTriangle> readtrias; //only before initstlgeometry
+-   NgArray<Point<3> > readedges; //only before init stlgeometry
++   DLL_HEADER NgArray<Point<3> > readedges; //only before init stlgeometry
+ 
+    // loads geometry from STL file
+    DLL_HEADER Ng_STL_Geometry * Ng_STL_LoadGeometry (const char * filename, int binary)

@@ -1,0 +1,54 @@
+diff --git a/libsrc/stlgeom/stlgeom.hpp b/libsrc/stlgeom/stlgeom.hpp
+--- a/libsrc/stlgeom/stlgeom.hpp
++++ b/libsrc/stlgeom/stlgeom.hpp
+@@ -188,7 +188,7 @@ namespace netgen
+       STLTopology::DoArchive(ar);
+     }
+ 
+-    void Clear();
++    DLL_HEADER void Clear();
+ 
+     virtual void Save (string filename) const override;
+ 
+@@ -369,19 +369,19 @@ namespace netgen
+ 
+     ///Build EdgeSegments
+     void ClearEdges();
+-    void BuildEdges(const STLParameters& stlparam);
++    DLL_HEADER void BuildEdges(const STLParameters& stlparam);
+     void BuildEdgesPerPoint();
+     void UseExternalEdges();
+ 
+ 
+     void FindEdgesFromAngles(const STLParameters& stlparam);
+-    void CalcFaceNums();
++    DLL_HEADER void CalcFaceNums();
+     int GetNOBodys();
+     int GetNOFaces() {return facecnt;}
+-    void LinkEdges(const STLParameters& stlparam);
++    DLL_HEADER void LinkEdges(const STLParameters& stlparam);
+ 
+     void AddConeAndSpiralEdges(const STLParameters& stlparam);
+-    void AddFaceEdges(); //each face should have at least one starting edge (outherwise it won't be meshed)
++    DLL_HEADER void AddFaceEdges(); //each face should have at least one starting edge (outherwise it won't be meshed)
+ 
+     void GetDirtyChartTrigs(int chartnum, STLChart& chart, const Array<ChartId, STLTrigId>& outercharttrigs, 
+ 			    NgArray<ChartId>& chartpointchecked, NgArray<int>& dirtytrigs);
+@@ -398,7 +398,7 @@ namespace netgen
+ 
+ 
+     //make charts with regions of a max. angle
+-    void MakeAtlas(class Mesh & mesh, const MeshingParameters& mparam, const STLParameters& stlparam);
++    DLL_HEADER void MakeAtlas(class Mesh & mesh, const MeshingParameters& mparam, const STLParameters& stlparam);
+ 
+     //outerchartspertrig, sorted!
+     int GetOCPTSize() const {return outerchartspertrig.Size();};
+@@ -460,7 +460,7 @@ namespace netgen
+     int GetLineP(int lnr, int pnr) const {return lines.Get(lnr)->PNum(pnr);}
+     int GetLineNP(int nr) const {return lines.Get(nr)->NP();}
+ 
+-    void SetLineEndPoint(int pn);
++    DLL_HEADER void SetLineEndPoint(int pn);
+     int IsLineEndPoint(int pn);
+     int LineEndPointsSet() const {return lineendpoints.Size() == GetNP();}
+     void ClearLineEndPoints();
