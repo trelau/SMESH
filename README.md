@@ -1,5 +1,7 @@
 # SMESH
 
+[![CI](https://github.com/trelau/SMESH/actions/workflows/ci.yml/badge.svg)](https://github.com/trelau/SMESH/actions/workflows/ci.yml)
+
 A standalone build of the mesh framework from the [SALOME Platform](https://www.salome-platform.org),
 as one shared library that other programs can link to.
 
@@ -29,9 +31,15 @@ The version of this project is the SALOME version plus one number of its own, fo
 - zlib
 - [Catch2](https://github.com/catchorg/Catch2) version 2 and CMake 3.22 or later, for the tests only
 
-The build is developed with these conda-forge packages, on Windows with Visual Studio 2022:
+`environment.yml` lists the conda-forge packages that the build is developed and tested with:
 
-    conda create -n smesh -c conda-forge occt=7.9.2 vtk-base=9.5.2 libboost-devel tbb-devel zlib catch2=2 cmake ninja python
+    conda env create -f environment.yml
+    conda activate smesh
+
+The environment has no compiler. Use Visual Studio 2022 on Windows. On Linux and macOS, add the
+conda-forge compilers, which match the libraries:
+
+    conda install -c conda-forge c-compiler cxx-compiler
 
 ## Build
 
@@ -67,6 +75,9 @@ The tests build against an installed SMESH:
     cmake -G Ninja -S test -B build/test -D CMAKE_BUILD_TYPE=Release -D CMAKE_PREFIX_PATH="<install prefix>;%CONDA_PREFIX%/Library"
     cmake --build build/test
     ctest --test-dir build/test --output-on-failure
+
+The workflow in `.github/workflows/ci.yml` runs these steps on Windows, Linux and macOS for every
+pull request.
 
 ## What is not included
 

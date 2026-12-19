@@ -61,7 +61,7 @@ Netgen stays at 6.2.2101: it is the only Netgen 6 version SALOME's NETGENPlugin 
 
 ## Build
 
-This build needs VTK 9.4 or later (SALOME 9.16 uses its polyhedron API) and OCCT 7.8 or later (the CMake file links the toolkit names introduced in 7.8, such as `TKDESTL`). Upstream builds SALOME 9.16 with OCCT 7.9.0 and VTK 9.5. The only tested environment is conda-forge `occt=7.9.2 vtk-base=9.5.2 libboost-devel tbb-devel zlib catch2=2`, on Windows with Visual Studio 2022. Linux and macOS have not been built since the move to SALOME 9.16.
+This build needs VTK 9.4 or later (SALOME 9.16 uses its polyhedron API) and OCCT 7.8 or later (the CMake file links the toolkit names introduced in 7.8, such as `TKDESTL`). Upstream builds SALOME 9.16 with OCCT 7.9.0 and VTK 9.5. The tested environment is the one in `environment.yml` (conda-forge, `occt=7.9.2`, `vtk-base=9.5.2`). It has no compiler: Windows uses Visual Studio 2022, and Linux and macOS add the conda-forge packages `c-compiler` and `cxx-compiler`. Local development is on Windows; Linux and macOS are built only by CI.
 
 On Windows, from a shell with the MSVC toolchain and the environment active:
 
@@ -74,7 +74,15 @@ cmake --build build/release --target install
 
 - `CMAKE_INSTALL_PREFIX` defaults to `<repo>/install`.
 - There are no build options. Netgen, NETGENPlugin and the TBB multithreading are always built.
-- There is no CI configuration and no conda recipe at present.
+- There is no conda recipe at present.
+
+## CI
+
+`.github/workflows/ci.yml` runs on pull requests, on pushes to `master`, and on request. One job per platform (Windows, Linux, macOS) creates the environment from `environment.yml` with micromamba, runs `prepare.py`, builds and installs with Ninja, then builds and runs the tests against the install. The steps are the commands of the Build and Tests sections, in bash on every platform.
+
+- The tarballs in `external/` are cached by the checksum of `sources.json`.
+- The builds use `-k 0`, so one run reports every compile error.
+- A change to the dependencies goes into `environment.yml`, which CI and local setups share.
 
 ## Tests
 

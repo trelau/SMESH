@@ -47,6 +47,13 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_definitions(_LIBCPP_ENABLE_CXX17_REMOVED_UNEXPECTED_FUNCTIONS)
 endif()
 
+# Let the installed SMESH library find the Netgen library beside it.
+if(APPLE)
+    set(CMAKE_INSTALL_RPATH "@loader_path")
+elseif(UNIX)
+    set(CMAKE_INSTALL_RPATH "$ORIGIN")
+endif()
+
 
 # --------------------------------------------------------------------------- #
 # DEPENDENCIES
@@ -73,7 +80,7 @@ foreach(directory core csg general geom2d gprim interface linalg meshing occ stl
     file(GLOB sources ${NETGEN}/libsrc/${directory}/*.cpp ${NETGEN}/libsrc/${directory}/*.cxx)
     list(APPEND netgen_sources ${sources})
 endforeach()
-list(FILTER netgen_sources EXCLUDE REGEX "/(python_[a-z_]+|[a-z0-9]+pkg|vs[a-z0-9]+)\\.cpp$")
+list(FILTER netgen_sources EXCLUDE REGEX "/(python_[a-z0-9_]+|[a-z0-9]+pkg|vs[a-z0-9]+)\\.cpp$")
 # Rule files that other sources include.
 list(FILTER netgen_sources EXCLUDE REGEX "/(prism2rls_2|smoothing2\\.5)\\.cpp$")
 
@@ -157,7 +164,8 @@ smesh_add_directory(Kernel/src/Utils ONLY "Utils_ExceptHandlers|SALOME_Utils")
 smesh_add_directory(Geom/src/GEOMUtils ONLY "GEOMUtils")
 
 # From SALOME SMESH, lowest level first.
-smesh_add_directory(SMESH/src/SMDS)
+# SMDS_MemoryLimit is a program.
+smesh_add_directory(SMESH/src/SMDS EXCLUDE "SMDS_MemoryLimit")
 smesh_add_directory(SMESH/src/SMESHUtils)
 smesh_add_directory(SMESH/src/SMESHDS)
 smesh_add_directory(SMESH/src/Driver)
@@ -219,6 +227,12 @@ if(WIN32)
         MESHDRIVER_EXPORTS MESHDRIVERDAT_EXPORTS MESHDriverGMF_EXPORTS MESHDRIVERSTL_EXPORTS
         MESHDRIVERUNV_EXPORTS
         SMESHCONTROLS_EXPORTS SMESHimpl_EXPORTS STDMESHERS_EXPORTS NETGENPLUGIN_EXPORTS)
+endif()
+
+if(UNIX AND NOT APPLE)
+    # Fail at link time if a source that is left out is needed, as the linkers
+    # on Windows and macOS do.
+    target_link_options(SMESH PRIVATE -Wl,--no-undefined)
 endif()
 
 if(MSVC)

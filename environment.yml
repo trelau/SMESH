@@ -1,0 +1,22 @@
+# The conda environment that SMESH is built and tested with:
+#
+#     conda env create -f environment.yml
+#
+# It has no compiler. Use Visual Studio 2022 on Windows. On Linux and macOS,
+# add the conda-forge compilers, which match the libraries:
+#
+#     conda install -n smesh -c conda-forge c-compiler cxx-compiler
+name: smesh
+channels:
+  - conda-forge
+dependencies:
+  - occt=7.9.2
+  - vtk-base=9.5.2
+  - libboost-devel
+  - tbb-devel
+  - zlib
+  # The tests use the Catch2 v2 API.
+  - catch2=2
+  - cmake
+  - ninja
+  - python
