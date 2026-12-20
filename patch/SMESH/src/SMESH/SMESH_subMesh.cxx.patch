@@ -1,0 +1,21 @@
+diff --git a/src/SMESH/SMESH_subMesh.cxx b/src/SMESH/SMESH_subMesh.cxx
+--- a/src/SMESH/SMESH_subMesh.cxx
++++ b/src/SMESH/SMESH_subMesh.cxx
+@@ -2516,9 +2516,15 @@ void SMESH_subMesh::deleteOwnListeners()
+   list< OwnListenerData >::iterator d;
+   for ( d = _ownListeners.begin(); d != _ownListeners.end(); ++d )
+   {
++    SMESH_Mesh*    mesh = _father->FindMesh( d->myMeshID );
++    SMESH_subMesh*   sm = mesh ? mesh->GetSubMeshContaining( d->mySubMeshID ) : 0;
++    // setEventListener() deletes a listener when another one of the same name
++    // replaces it, but the deleted listener stays in _ownListeners. Skip it.
++    const SMESH_subMesh* where = ( d->mySubMesh == this ) ? this : sm;
++    if ( where && !where->_eventListeners.count( d->myListener ))
++      continue;
+     d->myListener->BeforeDelete( this, NULL );
+-    SMESH_Mesh* mesh = _father->FindMesh( d->myMeshID );
+-    if ( !mesh || !mesh->GetSubMeshContaining( d->mySubMeshID ))
++    if ( !sm )
+       continue;
+     d->mySubMesh->DeleteEventListener( d->myListener );
+   }

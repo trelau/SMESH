@@ -1,0 +1,18 @@
+diff --git a/src/StdMeshers/StdMeshers_Quadrangle_2D.cxx b/src/StdMeshers/StdMeshers_Quadrangle_2D.cxx
+--- a/src/StdMeshers/StdMeshers_Quadrangle_2D.cxx
++++ b/src/StdMeshers/StdMeshers_Quadrangle_2D.cxx
+@@ -222,6 +222,14 @@ bool StdMeshers_Quadrangle_2D::Compute( SMESH_Mesh&         aMesh,
+ 
+   myProxyMesh = proxyMesh;
+ 
++  // Release at the end what this computation keeps of aMesh. Left until the
++  // next computation, it would point into a mesh that may have been deleted.
++  struct Cleaner
++  {
++    StdMeshers_Quadrangle_2D* myAlgo;
++    ~Cleaner() { myAlgo->myQuadList.clear(); myAlgo->myProxyMesh.reset(); }
++  } cleaner = { this };
++
+   SMESH_MesherHelper helper (aMesh);
+   myHelper = &helper;
+ 

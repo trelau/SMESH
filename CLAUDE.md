@@ -75,3 +75,7 @@ python make_patch.py
 - Use the Catch2 v2 API (`<catch2/catch.hpp>`).
 - Take hypothesis and algorithm IDs from `SMESH_Gen::GetANewId()`. Hard-coded IDs collide with the helper algorithms that some algorithms create.
 - Do not assert the node and element counts that Netgen produces. Assert counts fixed by the hypotheses, element types, and total area and volume.
+- Test what a program that uses the library would call, not internal helpers.
+- Tag a case `[known]` when it pins upstream behaviour that looks like a defect and is left unpatched. When one fails after an update, upstream changed the behaviour: adapt the case on purpose, do not just make it pass.
+- Tag a case `[patch]` when it passes only with one of this repository's patches, and name the patch in a comment.
+- Mesh shapes with `Mesher` from `test/src/Mesher.hxx`. It throws when the mesh refuses a hypothesis, which would otherwise go unnoticed.

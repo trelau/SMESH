@@ -1,0 +1,24 @@
+diff --git a/src/SMESHUtils/SMESH_File.cxx b/src/SMESHUtils/SMESH_File.cxx
+--- a/src/SMESHUtils/SMESH_File.cxx
++++ b/src/SMESHUtils/SMESH_File.cxx
+@@ -305,7 +305,7 @@ bool SMESH_File::getInts(std::vector<int>& ints)
+   {
+     while ( !isdigit( *_pos ) && !eof()) ++_pos;
+     if ( eof() ) break;
+-    if ( _pos[-1] == '-' ) --_pos;
++    if ( _pos > (const char*) _map && _pos[-1] == '-' ) --_pos;
+     ints[ i++ ] = strtol( _pos, (char**)&_pos, 10 );
+   }
+   return ( i == ints.size() );
+@@ -357,9 +357,9 @@ bool SMESH_File::writeRaw(const void* data, size_t size)
+ #ifdef WIN32
+ 
+   DWORD nbWritten = 0;
+-  BOOL err = WriteFile( _file, data, size, & nbWritten, NULL);
++  BOOL ok = WriteFile( _file, data, size, & nbWritten, NULL);
+ 
+-  return (( err == FALSE ) &&
++  return (( ok != FALSE ) &&
+           ( nbWritten == (DWORD) size ));
+ 
+ #else

@@ -1,0 +1,18 @@
+diff --git a/src/StdMeshers/StdMeshers_RadialQuadrangle_1D2D.cxx b/src/StdMeshers/StdMeshers_RadialQuadrangle_1D2D.cxx
+--- a/src/StdMeshers/StdMeshers_RadialQuadrangle_1D2D.cxx
++++ b/src/StdMeshers/StdMeshers_RadialQuadrangle_1D2D.cxx
+@@ -815,6 +815,14 @@ bool StdMeshers_RadialQuadrangle_1D2D::Compute(SMESH_Mesh&         aMesh,
+   StdMeshers_Quadrangle_2D::myCheckOri   = false;
+   StdMeshers_Quadrangle_2D::myQuadList.clear();
+ 
++  // Release at the end what this computation keeps of aMesh. Left until the
++  // next computation, it would point into a mesh that may have been deleted.
++  struct Cleaner
++  {
++    StdMeshers_RadialQuadrangle_1D2D* myAlgo;
++    ~Cleaner() { myAlgo->myQuadList.clear(); myAlgo->myProxyMesh.reset(); }
++  } cleaner = { this };
++
+   myHelper->SetSubShape( aShape );
+   myHelper->SetElementsOnShape( true );
+ 
