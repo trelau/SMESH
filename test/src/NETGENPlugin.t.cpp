@@ -33,6 +33,7 @@
 #include <StdMeshers_Regular_1D.hxx>
 
 #include <cmath>
+#include <cstdlib>
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -69,6 +70,18 @@ TopoDS_Shape splitBox() {
 	splitter.Build();
 	REQUIRE(splitter.IsDone() == true);
 	return splitter.Shape();
+}
+
+// Set an environment variable, or remove it if the value is empty.
+void setEnvironment(const char* name, const std::string& value) {
+#ifdef _WIN32
+	_putenv_s(name, value.c_str());
+#else
+	if (value.empty())
+		unsetenv(name);
+	else
+		setenv(name, value.c_str(), 1);
+#endif
 }
 
 }
@@ -295,4 +308,38 @@ TEST_CASE("Remesh a surface mesh that has no geometry.", "[NETGENPlugin][Remeshe
 	REQUIRE(mesh->NbQuadrangles() == 0);
 	SMESH::Controls::Area area;
 	REQUIRE(total(area, *mesh, SMDSAbs_Face) == Approx(600.0));
+}
+
+TEST_CASE("Netgen leaves nothing behind in the temporary directory.", "[NETGENPlugin]") {
+
+	// NETGENPlugin makes its working directories in SALOME_TMP_DIR.
+	const std::filesystem::path directory = std::filesystem::temp_directory_path() / "smesh_test_netgen_tmp";
+	std::filesystem::remove_all(directory);
+	std::filesystem::create_directory(directory);
+	setEnvironment("SALOME_TMP_DIR", directory.string());
+
+	bool success = false;
+	{
+		TopoDS_Solid box = BRepPrimAPI_MakeBox(10.0, 10.0, 10.0).Solid();
+
+		std::unique_ptr<SMESH_Gen> gen(new SMESH_Gen());
+		std::unique_ptr<SMESH_Mesh> mesh(gen->CreateMesh(true));
+
+		NETGENPlugin_SimpleHypothesis_3D hyp(gen->GetANewId(), gen.get());
+		hyp.SetLocalLength(2.0);
+		NETGENPlugin_NETGEN_2D3D algo(gen->GetANewId(), gen.get());
+
+		mesh->ShapeToMesh(box);
+		mesh->AddHypothesis(box, hyp.GetID());
+		mesh->AddHypothesis(box, algo.GetID());
+
+		success = gen->Compute(*mesh, box);
+	}
+
+	setEnvironment("SALOME_TMP_DIR", "");
+	const bool empty = std::filesystem::is_empty(directory);
+	std::filesystem::remove_all(directory);
+
+	REQUIRE(success == true);
+	REQUIRE(empty == true);
 }

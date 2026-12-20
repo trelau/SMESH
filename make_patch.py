@@ -9,6 +9,10 @@ Every upstream file under src/<component> that differs from upstream gets one
 patch, patch/<component>/<path of the file>.patch. Patches of files that no
 longer differ are deleted. Files that exist only in src/ are ignored: new
 files belong in extra/ and are listed in the overlay of prepare.py.
+
+src/ must be the output of a complete run of prepare.py for the current
+sources.json. A patch that did not apply in that run is never deleted: make
+its change again under src/ first, or delete the patch by hand.
 """
 import sys
 import tempfile
@@ -32,7 +36,7 @@ def diff(old, new, relative):
     return header.encode() + result.stdout[start:]
 
 
-def make_patches(name, upstream):
+def make_patches(name, upstream, failed):
     with tempfile.TemporaryDirectory() as temporary:
         base = Path(temporary) / name
         prepare.assemble(name, base, upstream, patched=False)
@@ -49,9 +53,21 @@ def make_patches(name, upstream):
                 patches[relative + '.patch'] = diff(old, new, relative)
 
     directory = prepare.PATCH / name
-    for stale in directory.rglob('*.patch'):
-        if stale.relative_to(directory).as_posix() not in patches:
-            stale.unlink()
+    stale = [path for path in directory.rglob('*.patch')
+             if path.relative_to(directory).as_posix() not in patches]
+
+    # A patch that did not apply leaves its file as it is upstream. That is
+    # not a reason to delete the patch.
+    lost = [path.relative_to(prepare.ROOT).as_posix() for path in stale]
+    lost = [path for path in lost if path in failed]
+    if lost:
+        sys.exit('These patches did not apply in prepare.py and their files '
+                 'under src/ are unchanged:\n  {}\nMake the change of each '
+                 'again, or delete the patch if it is no longer needed.'
+                 .format('\n  '.join(lost)))
+
+    for path in stale:
+        path.unlink()
     for relative, content in patches.items():
         path = directory / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -65,9 +81,10 @@ def main():
     unknown = [name for name in names if name not in prepare.COMPONENTS]
     if unknown:
         sys.exit('Unknown component: {}'.format(', '.join(unknown)))
+    failed = prepare.failed_patches()
     upstream = prepare.upstream_sources()
     for name in names:
-        make_patches(name, upstream)
+        make_patches(name, upstream, failed)
 
 
 if __name__ == '__main__':

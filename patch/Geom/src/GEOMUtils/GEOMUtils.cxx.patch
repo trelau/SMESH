@@ -10,7 +10,13 @@ diff --git a/src/GEOMUtils/GEOMUtils.cxx b/src/GEOMUtils/GEOMUtils.cxx
  #include <Utils_ExceptHandlers.hxx>
  
  #include <Basics_OCCTVersion.hxx>
-@@ -1019,8 +1017,6 @@ bool GEOMUtils::FixShapeTolerance( TopoDS_Shape& shape,
+@@ -1014,17 +1012,14 @@ bool GEOMUtils::CheckBOPArguments(const TopoDS_Shape &theShape)
+ bool GEOMUtils::FixShapeTolerance( TopoDS_Shape& shape,
+                                    TopAbs_ShapeEnum type,
+                                    Standard_Real tolerance,
+-                                   bool checkGeometry,
+-                                   bool isExactAdjust )
++                                   bool checkGeometry )
  {
    ShapeFix_ShapeTolerance aSft;
    aSft.LimitTolerance( shape, tolerance, tolerance, type );
@@ -19,7 +25,12 @@ diff --git a/src/GEOMUtils/GEOMUtils.cxx b/src/GEOMUtils/GEOMUtils.cxx
    Handle(ShapeFix_Shape) aSfs = new ShapeFix_Shape( shape );
    aSfs->Perform();
    shape = aSfs->Shape();
-@@ -1103,40 +1099,6 @@ TopoDS_Shape GEOMUtils::ReduceCompound( const TopoDS_Shape& shape )
+-  return CheckShape( shape, checkGeometry, isExactAdjust );
++  return CheckShape( shape, checkGeometry );
+ }
+ 
+ bool GEOMUtils::FixShapeCurves( TopoDS_Shape& shape )
+@@ -1103,40 +1098,6 @@ TopoDS_Shape GEOMUtils::ReduceCompound( const TopoDS_Shape& shape )
    return result;
  }
  

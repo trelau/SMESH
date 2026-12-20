@@ -15,6 +15,10 @@ Only the upstream directories that the root CMakeLists.txt builds are copied.
 
 To change an upstream file, edit it under src/ and run make_patch.py.
 
+A patch that no longer applies does not stop the run: the other patches are
+applied and the failed ones are listed at the end. Make their changes again
+under src/, then run make_patch.py.
+
 Needs only the Python standard library and git (for "git apply").
 """
 import hashlib
@@ -31,6 +35,10 @@ ROOT = Path(__file__).resolve().parent
 CACHE = ROOT / 'external'
 SRC = ROOT / 'src'
 PATCH = ROOT / 'patch'
+
+# Written when a run of prepare.py completes: the sources that src/ was made
+# from and the patches that did not apply.
+STATE = SRC / '.prepared'
 
 # The directories of SALOME SMESH that are built.
 SMESH_DIRECTORIES = ['SMDS', 'SMESHUtils', 'SMESHDS', 'Driver', 'DriverDAT',
@@ -146,9 +154,13 @@ def git(*args, cwd):
     """
     Run git as a plain diff and patch tool in a directory.
     """
-    # Hide this repository from git and turn off line-ending conversion, so
-    # that files keep the line endings they have upstream.
-    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(ROOT))
+    # Keep git from finding a repository above the directory, whether this
+    # one or one that holds the temporary directory: inside a repository
+    # "git apply" skips the files of a patch without an error. Turn off
+    # line-ending conversion, so that files keep the line endings they have
+    # upstream.
+    cwd = Path(cwd).resolve()
+    env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(cwd.parent))
     command = ['git', '-c', 'core.autocrlf=false'] + [str(arg) for arg in args]
     try:
         return subprocess.run(command, cwd=cwd, env=env, capture_output=True)
@@ -157,10 +169,15 @@ def git(*args, cwd):
 
 
 def apply_patch(patch, dest):
+    """
+    Apply a patch in a directory. Return the error message of git if it does
+    not apply, in which case nothing is changed.
+    """
     result = git('apply', '-p1', patch, cwd=dest)
     if result.returncode != 0:
-        sys.exit('Failed to apply {}\n{}'.format(
-            patch, result.stderr.decode(errors='replace')))
+        error = result.stderr.decode(errors='replace').strip()
+        return error or 'git apply failed'
+    return None
 
 
 def copy(source, target):
@@ -171,12 +188,16 @@ def copy(source, target):
         shutil.copyfile(source, target)
 
 
+def read_sources():
+    return json.loads((ROOT / 'sources.json').read_text())
+
+
 def upstream_sources():
     """
     Download and unpack every upstream source. Return a dictionary of the
     directories they were unpacked into, by source name.
     """
-    sources = json.loads((ROOT / 'sources.json').read_text())
+    sources = read_sources()
 
     # Work out which directories of each tarball are used.
     wanted = {name: set() for name in sources}
@@ -195,6 +216,9 @@ def assemble(name, dest, upstream, patched=True):
     Build the tree of one component in dest. With patched=False the patches
     of this repository and the overlay are left out, which gives the tree
     that those patches are made against.
+
+    Return the patches of this repository that did not apply, as paths
+    relative to the repository.
     """
     component = COMPONENTS[name]
     if dest.exists():
@@ -202,20 +226,54 @@ def assemble(name, dest, upstream, patched=True):
     for source, directory, target in component['copy']:
         copy(upstream[source] / directory, dest / target)
     for source, patch in component.get('upstream', []):
-        apply_patch(upstream[source] / patch, dest)
+        error = apply_patch(upstream[source] / patch, dest)
+        if error:
+            sys.exit('Failed to apply {} of {}\n{}'
+                     .format(patch, source, error))
     if not patched:
-        return
+        return []
+    failed = []
     for patch in sorted((PATCH / name).rglob('*.patch')):
-        apply_patch(patch, dest)
+        error = apply_patch(patch, dest)
+        if error:
+            failed.append(patch.relative_to(ROOT).as_posix())
+            print('Failed to apply {}\n{}'.format(failed[-1], error))
     for source, target in component.get('overlay', []):
         copy(ROOT / source, dest / target)
+    return failed
+
+
+def failed_patches():
+    """
+    Return the patches that did not apply in the last run of prepare.py. Exit
+    if src/ is not what a complete run makes from the current sources.json.
+    """
+    try:
+        state = json.loads(STATE.read_text())
+    except (OSError, ValueError):
+        state = None
+    if not state or state['sources'] != read_sources():
+        sys.exit('src/ is incomplete or was made from other sources. '
+                 'Run prepare.py first.')
+    return state['failed']
 
 
 def main():
+    # No state file while src/ is incomplete.
+    if STATE.exists():
+        STATE.unlink()
     upstream = upstream_sources()
+    failed = []
     for name in COMPONENTS:
         print('Preparing src/{}'.format(name))
-        assemble(name, SRC / name, upstream)
+        failed += assemble(name, SRC / name, upstream)
+    STATE.write_text(json.dumps({'sources': read_sources(), 'failed': failed},
+                                indent=2))
+    if failed:
+        sys.exit('\n{} of the patches did not apply:\n  {}\n'
+                 'The other patches were applied. Make the change of each '
+                 'failed patch again in\nits file under src/, then run '
+                 'make_patch.py.'.format(len(failed), '\n  '.join(failed)))
 
 
 if __name__ == '__main__':

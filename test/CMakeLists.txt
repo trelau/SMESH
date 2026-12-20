@@ -2,8 +2,7 @@
 cmake_minimum_required(VERSION 3.22)
 project(test_SMESH CXX)
 
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+# No C++ standard is set here: the SMESH target must bring C++17 with it.
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Ref https://conda-forge.org/docs/maintainer/knowledge_base.html#newer-c-features-with-old-sdk

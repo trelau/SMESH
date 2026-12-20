@@ -98,6 +98,8 @@ target_include_directories(nglib4smesh PUBLIC
     $<INSTALL_INTERFACE:include/smesh/netgen/general>
     $<INSTALL_INTERFACE:include/smesh/netgen/include>)
 target_compile_definitions(nglib4smesh PRIVATE OCCGEOMETRY)
+# The Netgen headers need C++17, also in the programs that include them.
+target_compile_features(nglib4smesh PUBLIC cxx_std_17)
 
 if(WIN32)
     target_compile_definitions(nglib4smesh
@@ -211,6 +213,9 @@ target_link_libraries(SMESH
         Threads::Threads ${CMAKE_DL_LIBS}
     PRIVATE
         TBB::tbb)
+
+# The installed headers need C++17, so programs that link the library get it.
+target_compile_features(SMESH PUBLIC cxx_std_17)
 
 target_compile_definitions(SMESH
     # Selects the Netgen 6 code paths of NETGENPlugin

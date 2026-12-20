@@ -1,12 +1,28 @@
 diff --git a/src/NETGENPlugin/NETGENPlugin_Mesher.hxx b/src/NETGENPlugin/NETGENPlugin_Mesher.hxx
 --- a/src/NETGENPlugin/NETGENPlugin_Mesher.hxx
 +++ b/src/NETGENPlugin/NETGENPlugin_Mesher.hxx
-@@ -76,7 +76,7 @@ class ChdirRAII
+@@ -76,8 +76,8 @@ class ChdirRAII
  {
    public:
  #ifndef WIN32
 -    ChdirRAII(const std::string& wd):_wd(wd) { if(_wd.empty()) return ; char *pwd(get_current_dir_name()); _od = pwd; free(pwd); chdir(_wd.c_str()); }
+-    ~ChdirRAII() { if(_od.empty()) return ; chdir(_od.c_str()); }
 +    ChdirRAII(const std::string& wd):_wd(wd) { if(_wd.empty()) return ; char *pwd(getcwd(nullptr, 0)); _od = pwd; free(pwd); chdir(_wd.c_str()); }
-     ~ChdirRAII() { if(_od.empty()) return ; chdir(_od.c_str()); }
++    ~ChdirRAII() { if(_od.empty()) return ; chdir(_od.c_str()); removeTmpDir(); }
  #else
      ChdirRAII(const std::string& wd) : _wd(wd) {
+       if (_wd.empty())
+@@ -90,9 +90,13 @@ class ChdirRAII
+     ~ChdirRAII() {
+       if (_od.empty()) return;
+       SetCurrentDirectory(Kernel_Utils::utf8_decode_s(_od).c_str());
++      removeTmpDir();
+     }
+ #endif
+   private:
++    // The directory was made by SALOMEDS_Tool::GetTmpDir() for this object.
++    // Remove it once it is no longer the current directory, if it is empty.
++    void removeTmpDir() { SALOMEDS_Tool::RemoveTemporaryFiles(_wd, SALOMEDS_Tool::ListOfFiles(), true); }
+     std::string _wd;
+     std::string _od;
+ };
