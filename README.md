@@ -2,14 +2,14 @@
 
 [![CI](https://github.com/trelau/SMESH/actions/workflows/ci.yml/badge.svg)](https://github.com/trelau/SMESH/actions/workflows/ci.yml)
 
-A standalone build of the mesh framework from the [SALOME Platform](https://www.salome-platform.org),
-as one shared library that other programs can link to.
+A standalone build of the mesh framework from the [SALOME Platform](https://www.salome-platform.org).
+
+It includes the mesh data structure, the UNV, STL, DAT and GMF file formats, the standard SALOME
+meshers and the Netgen plugin. It is built and tested on Windows, Linux and macOS.
 
 This repository contains almost no source code of its own. It downloads pinned releases of the
 SALOME and Netgen sources, removes the parts that depend on the rest of SALOME (CORBA, MED, Qt and
 the study) with a small set of patches, and builds what remains with its own CMake file.
-
-If you want to use this from Python, see [pySMESH](https://github.com/trelau/pySMESH).
 
 ## Versions
 
@@ -19,7 +19,7 @@ The version of this project is the SALOME version plus one number of its own, fo
 | Source | Version |
 | --- | --- |
 | SALOME (SMESH, KERNEL, GEOM, NETGENPlugin) | 9.16.0 |
-| Netgen | 6.2.2101, the Netgen 6 version that SALOME supports |
+| Netgen | 6.2.2101 |
 
 ## Requirements
 
@@ -36,11 +36,6 @@ The version of this project is the SALOME version plus one number of its own, fo
     conda env create -f environment.yml
     conda activate smesh
 
-The environment has no compiler. Use Visual Studio 2022 on Windows. On Linux and macOS, add the
-conda-forge compilers, which match the libraries:
-
-    conda install -c conda-forge c-compiler cxx-compiler
-
 ## Build
 
 Prepare the sources. This downloads the upstream releases listed in `sources.json` into
@@ -48,13 +43,13 @@ Prepare the sources. This downloads the upstream releases listed in `sources.jso
 
     python prepare.py
 
-Then configure, build and install with CMake. With the conda environment active, on Windows from a
-Visual Studio command prompt:
+Then configure, build and install with CMake:
 
-    cmake -G Ninja -S . -B build/release -D CMAKE_BUILD_TYPE=Release -D CMAKE_PREFIX_PATH="%CONDA_PREFIX%/Library" -D CMAKE_INSTALL_PREFIX=<install prefix>
+    cmake -G Ninja -S . -B build/release -D CMAKE_BUILD_TYPE=Release -D CMAKE_PREFIX_PATH="<dependencies prefix>" -D CMAKE_INSTALL_PREFIX=<install prefix>
     cmake --build build/release --target install
 
-On Linux and macOS, use `-D CMAKE_PREFIX_PATH="$CONDA_PREFIX"`.
+`<dependencies prefix>` is where OpenCASCADE, VTK and the other requirements are installed. For a
+conda environment it is `%CONDA_PREFIX%/Library` on Windows and `$CONDA_PREFIX` on Linux and macOS.
 
 `CMAKE_INSTALL_PREFIX` defaults to `install` in this repository.
 
@@ -63,16 +58,18 @@ On Linux and macOS, use `-D CMAKE_PREFIX_PATH="$CONDA_PREFIX"`.
     find_package(SMESH REQUIRED)
     target_link_libraries(my_program PRIVATE SMESH::SMESH)
 
+Add the install prefix to `CMAKE_PREFIX_PATH` so that CMake finds the package.
 `find_package(SMESH)` also finds OpenCASCADE, VTK and Boost. `SMESH::SMESH` is the only library to
-link. It holds the mesh data structure, the file formats, the mesh framework, the standard meshers
-and the Netgen plugin, and it adds the include directory of the headers, `include/smesh`. Netgen
-itself is a second library, `nglib4smesh`, which `SMESH::SMESH` links.
+link, and it adds the include directory of the headers, `include/smesh`. Netgen itself is a second
+library, `nglib4smesh`, which `SMESH::SMESH` links.
+
+The tests in `test/src` are short examples of meshing with the library.
 
 ## Test
 
 The tests build against an installed SMESH:
 
-    cmake -G Ninja -S test -B build/test -D CMAKE_BUILD_TYPE=Release -D CMAKE_PREFIX_PATH="<install prefix>;%CONDA_PREFIX%/Library"
+    cmake -G Ninja -S test -B build/test -D CMAKE_BUILD_TYPE=Release -D CMAKE_PREFIX_PATH="<install prefix>;<dependencies prefix>"
     cmake --build build/test
     ctest --test-dir build/test --output-on-failure
 
