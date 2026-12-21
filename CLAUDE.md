@@ -2,7 +2,7 @@
 
 SMESH is the mesh framework of the SALOME Platform, packaged as one shared library. The repository has almost no C++ of its own: `prepare.py` downloads pinned SALOME and Netgen sources and patches them, and the root `CMakeLists.txt` builds them.
 
-- The version is the SALOME version plus one number (`9.16.0.0`), set in `project()` in `CMakeLists.txt`.
+- The version is the SALOME version plus one number (`9.16.0.1`), set in `project()` in `CMakeLists.txt`.
 - All SALOME sources in `sources.json` move to the same release tag together.
 - Netgen stays at 6.2.2101
 - The build needs OCCT 7.8 or later and VTK 9.4 or later. The tested environments are `environment.yml` (OCCT 7.9) and `environment-occt8.yml` (OCCT 8).

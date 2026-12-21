@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 
 # The version is the SALOME version plus a tweak number for this project.
-project(SMESH VERSION 9.16.0.0 LANGUAGES C CXX)
+project(SMESH VERSION 9.16.0.1 LANGUAGES C CXX)
 
 set(CMAKE_INSTALL_PREFIX "${CMAKE_SOURCE_DIR}/install" CACHE PATH "Installation directory")
 

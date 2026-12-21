@@ -14,7 +14,7 @@ the study) with a small set of patches, and builds what remains with its own CMa
 ## Versions
 
 The version of this project is the SALOME version plus one number of its own, for example
-`9.16.0.0`.
+`9.16.0.1`.
 
 | Source | Version |
 | --- | --- |
