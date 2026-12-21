@@ -25,6 +25,8 @@ foreach(source ${sources})
 
     add_executable(test_${name} ${source})
     target_link_libraries(test_${name} PRIVATE Catch2::Catch2 SMESH::SMESH)
+    # What the package says about the width of the IDs, for test_Kernel.
+    target_compile_definitions(test_${name} PRIVATE EXPECT_64BIT_IDS=$<BOOL:${SMESH_USE_64BIT_IDS}>)
     add_test(NAME ${name} COMMAND test_${name})
     set_tests_properties(${name} PROPERTIES TIMEOUT 300)
     if(WIN32)

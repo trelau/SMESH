@@ -10,12 +10,16 @@
 #   SMESH_VERSION_MINOR - Minor version
 #   SMESH_VERSION_PATCH - Patch version
 #   SMESH_VERSION_TWEAK - Tweak version
+#   SMESH_USE_64BIT_IDS - ON if the IDs of nodes and elements (smIdType) are
+#                         64-bit. The installed smIdType.hxx already selects
+#                         the type: do not define SALOME_USE_64BIT_IDS.
 
 set(SMESH_LIBRARIES SMESH::SMESH)
 set(SMESH_VERSION_MAJOR @PROJECT_VERSION_MAJOR@)
 set(SMESH_VERSION_MINOR @PROJECT_VERSION_MINOR@)
 set(SMESH_VERSION_PATCH @PROJECT_VERSION_PATCH@)
 set(SMESH_VERSION_TWEAK @PROJECT_VERSION_TWEAK@)
+set(SMESH_USE_64BIT_IDS @SALOME_USE_64BIT_IDS@)
 
 # The dependencies of the libraries. Keep this list in step with the root
 # CMakeLists.txt.

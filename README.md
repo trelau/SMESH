@@ -51,7 +51,12 @@ Then configure, build and install with CMake:
 `<dependencies prefix>` is where OpenCASCADE, VTK and the other requirements are installed. For a
 conda environment it is `%CONDA_PREFIX%/Library` on Windows and `$CONDA_PREFIX` on Linux and macOS.
 
-`CMAKE_INSTALL_PREFIX` defaults to `install` in this repository.
+`CMAKE_INSTALL_PREFIX` defaults to `install` in this repository. Under it the files go to the
+standard directories: `bin`, `include/smesh`, and `lib` or `lib64`, which `CMAKE_INSTALL_LIBDIR`
+changes. The CMake package is in `cmake/SMESH` under the library directory.
+
+The source archive attached to a release, `smesh-<version>.tar.gz`, already contains `src/`. It
+builds with the two CMake commands above, without `prepare.py` and without downloads.
 
 ## Use
 
@@ -62,6 +67,10 @@ Add the install prefix to `CMAKE_PREFIX_PATH` so that CMake finds the package.
 `find_package(SMESH)` also finds OpenCASCADE, VTK and Boost. `SMESH::SMESH` is the only library to
 link, and it adds the include directory of the headers, `include/smesh`. Netgen itself is a second
 library, `nglib4smesh`, which `SMESH::SMESH` links.
+
+The package sets `SMESH_USE_64BIT_IDS` to `ON` when the IDs of nodes and elements (`smIdType`) are
+64-bit. The installed headers already select the type, so a program must not define
+`SALOME_USE_64BIT_IDS` itself.
 
 The tests in `test/src` are short examples of meshing with the library.
 
@@ -78,7 +87,8 @@ pull request.
 
 ## What is not included
 
-- The SALOME GUI, the CORBA and Python interfaces, and the MED, CGNS and MG-Adapt support
+- The SALOME GUI, the CORBA and Python interfaces, and the MED, CGNS and MG-Adapt support.
+  Reading or writing a MED file throws an exception.
 - Meshing in separate processes or on remote machines
 - MEFISTO2, which SALOME has removed
 

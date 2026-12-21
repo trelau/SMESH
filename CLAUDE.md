@@ -44,7 +44,8 @@ python make_patch.py
 ```
 
 - `<dependencies prefix>` is where OCCT, VTK and the other dependencies are installed. For a conda environment it is `%CONDA_PREFIX%/Library` on Windows and `$CONDA_PREFIX` on Linux and macOS.
-- CI runs these commands on Windows, Linux and macOS for every pull request.
+- CI runs these commands on Windows, Linux and macOS for every pull request. The Linux job builds from the source archive (the tracked files plus `src/`), not from the checkout.
+- A tag `v<version>` that matches `project()` makes a draft release with that archive, after CI passes.
 
 ## Sources and patches
 
@@ -65,6 +66,7 @@ python make_patch.py
 - Keep the two dependency lists in step: `find_package` in `CMakeLists.txt` and `find_dependency` in `cmake/SMESHConfig.cmake.in`. TBB is linked privately and is not in the config file.
 - Sources are globbed. Leave out files that need CORBA, MED or other SALOME modules by name with `EXCLUDE`, which also keeps their headers out of the install.
 - All SALOME headers are installed into one directory, `include/smesh`, so file names must be unique across the library.
+- Install destinations come from `GNUInstallDirs`. Use `INSTALL_INCLUDEDIR`, `INSTALL_CMAKEDIR` and `CMAKE_INSTALL_LIBDIR`, not literal paths.
 - On Windows a class is exported only when its upstream export macro is defined. A new upstream directory needs its macro (`SMDS_EXPORTS`, for example) added to the `SMESH` target.
 - Visual C++ has no pthread. `extra/pthread` provides the part that SALOME KERNEL uses.
 - Programs must not define `SALOME_USE_64BIT_IDS`: the installed `smIdType.hxx` carries the choice.

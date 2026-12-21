@@ -496,6 +496,21 @@ TEST_CASE("Write a DAT file.", "[SMESH][Driver]") {
     REQUIRE(elements == 208);
 }
 
+// MED is left out of the library. With patch/SMESH/src/SMESH/SMESH_Mesh.cxx.patch
+// a MED file is refused, where the call would return without doing anything.
+TEST_CASE("MED files are refused.", "[SMESH][Driver][patch]") {
+
+    HexaBox hexaBox;
+    REQUIRE(hexaBox.computed);
+
+    TemporaryFile file("smesh_test.med");
+    REQUIRE_THROWS_AS(hexaBox.mesh->ExportMED(file.name().c_str()), SALOME_Exception);
+    REQUIRE(std::filesystem::exists(file.path) == false);
+
+    std::unique_ptr<SMESH_Mesh> mesh(hexaBox.gen->CreateMesh(true));
+    REQUIRE_THROWS_AS(mesh->MEDToMesh(file.name().c_str(), "mesh"), SALOME_Exception);
+}
+
 TEST_CASE("A file is not read into a mesh that has a shape.", "[SMESH][Driver]") {
 
     HexaBox hexaBox;
