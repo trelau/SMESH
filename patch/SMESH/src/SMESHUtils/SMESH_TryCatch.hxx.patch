@@ -1,0 +1,20 @@
+diff --git a/src/SMESHUtils/SMESH_TryCatch.hxx b/src/SMESHUtils/SMESH_TryCatch.hxx
+--- a/src/SMESHUtils/SMESH_TryCatch.hxx
++++ b/src/SMESHUtils/SMESH_TryCatch.hxx
+@@ -31,6 +31,7 @@
+ #include "SMESH_Utils.hxx"
+ 
+ #include <Utils_SALOME_Exception.hxx>
++#include <Basics_OCCTVersion.hxx>
+ #include <Standard_Failure.hxx>
+ #include <Standard_ErrorHandler.hxx>
+ #include <utilities.h>
+@@ -76,7 +77,7 @@
+   catch (Standard_Failure& ex)                                          \
+   {                                                                     \
+     SMESH_Comment text("OCCT Exception: ");                             \
+-    text << ": " << ex.DynamicType()->Name();                           \
++    text << ": " << OCC_FAILURE_TYPE_NAME( ex );                        \
+     if ( ex.GetMessageString() && strlen( ex.GetMessageString() ))      \
+       text << ": " << ex.GetMessageString();                            \
+     SMESH_CAUGHT onExceptionFun( text );                                \

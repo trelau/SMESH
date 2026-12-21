@@ -1,0 +1,11 @@
+diff --git a/src/Controls/SMESH_ControlsClassifier.cxx b/src/Controls/SMESH_ControlsClassifier.cxx
+--- a/src/Controls/SMESH_ControlsClassifier.cxx
++++ b/src/Controls/SMESH_ControlsClassifier.cxx
+@@ -32,6 +32,7 @@
+ #include <BRepBndLib.hxx>
+ #include <TopoDS.hxx>
+ #include <TopExp.hxx>
++#include <TopTools_IndexedMapOfShape.hxx>
+ #include <GeomAPI_ProjectPointOnSurf.hxx>
+ #include <GeomAPI_ProjectPointOnCurve.hxx>
+ 

@@ -1,0 +1,12 @@
+diff --git a/src/StdMeshers/StdMeshers_Cartesian_VL.cxx b/src/StdMeshers/StdMeshers_Cartesian_VL.cxx
+--- a/src/StdMeshers/StdMeshers_Cartesian_VL.cxx
++++ b/src/StdMeshers/StdMeshers_Cartesian_VL.cxx
+@@ -1049,7 +1049,7 @@ void StdMeshers_Cartesian_VL::ViscousBuilder::getOffsetSubShape( const TopoDS_Sh
+         {
+           // In boolean operations the shapes are modified or deleted
+           const TopTools_ListOfShape& newGlueShapes = _solidCompound.Modified( ns );
+-          for ( TopoDS_Shape& ngs : newGlueShapes )
++          for ( const TopoDS_Shape& ngs : newGlueShapes )
+             if ( ngs.ShapeType() == ns.ShapeType() /*&& !ngs.Checked()*/  )
+               subShapeList.push_back( ngs );
+           

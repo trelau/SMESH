@@ -1,7 +1,24 @@
 diff --git a/src/SMESH/SMESH_subMesh.cxx b/src/SMESH/SMESH_subMesh.cxx
 --- a/src/SMESH/SMESH_subMesh.cxx
 +++ b/src/SMESH/SMESH_subMesh.cxx
-@@ -2516,9 +2516,15 @@ void SMESH_subMesh::deleteOwnListeners()
+@@ -40,6 +40,7 @@
+ #include "SMESH_MeshLocker.hxx"
+ 
+ #include "utilities.h"
++#include <Basics_OCCTVersion.hxx>
+ #include "Basics_Utils.hxx"
+ 
+ #include <BRep_Builder.hxx>
+@@ -1605,7 +1606,7 @@ bool SMESH_subMesh::ComputeStateEngine(compute_event event)
+         catch (Standard_Failure& ex) {
+           if ( !_computeError ) _computeError = SMESH_ComputeError::New();
+           _computeError->myName    = COMPERR_OCC_EXCEPTION;
+-          _computeError->myComment += ex.DynamicType()->Name();
++          _computeError->myComment += OCC_FAILURE_TYPE_NAME( ex );
+           if ( ex.GetMessageString() && strlen( ex.GetMessageString() )) {
+             _computeError->myComment += ": ";
+             _computeError->myComment += ex.GetMessageString();
+@@ -2516,9 +2517,15 @@ void SMESH_subMesh::deleteOwnListeners()
    list< OwnListenerData >::iterator d;
    for ( d = _ownListeners.begin(); d != _ownListeners.end(); ++d )
    {

@@ -1,0 +1,17 @@
+diff --git a/src/SMESHUtils/SMESH_MeshAlgos.hxx b/src/SMESHUtils/SMESH_MeshAlgos.hxx
+--- a/src/SMESHUtils/SMESH_MeshAlgos.hxx
++++ b/src/SMESHUtils/SMESH_MeshAlgos.hxx
+@@ -37,12 +37,12 @@
+ #include "SMESH_TypeDefs.hxx"
+ 
+ #include <TopAbs_State.hxx>
++#include <Bnd_B3d.hxx>
+ #include <gp_Pnt.hxx>
+ #include <gp_Vec.hxx>
+ 
+ #include <vector>
+ 
+-class Bnd_B3d;
+ class gp_Ax1;
+ class SMDS_Mesh;
+ class SMDS_MeshElement;

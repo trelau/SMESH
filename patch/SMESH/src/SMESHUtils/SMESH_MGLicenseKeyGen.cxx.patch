@@ -1,0 +1,21 @@
+diff --git a/src/SMESHUtils/SMESH_MGLicenseKeyGen.cxx b/src/SMESHUtils/SMESH_MGLicenseKeyGen.cxx
+--- a/src/SMESHUtils/SMESH_MGLicenseKeyGen.cxx
++++ b/src/SMESHUtils/SMESH_MGLicenseKeyGen.cxx
+@@ -205,7 +205,7 @@ namespace
+   bool isURL( LibraryFile & libraryFile )
+   {
+     {// round1
+-      enum { SCHEME = 2, AUTHORITY = 4, PATH = 5 }; // sub-strings
++      const int SCHEME = 2, AUTHORITY = 4, PATH = 5; // sub-strings
+       boost::regex urlRegex ( R"(^(([^:\/?#]+):)?(//([^\/?#]*))?([^?#]*)(\?([^#]*))?(#(.*))?)",
+                               boost::regex::extended );
+       boost::smatch matchResult;
+@@ -219,7 +219,7 @@ namespace
+     if(libraryFile._isURL)
+       return true;
+     {// round2
+-      enum { HOST = 2, PORT = 3, PATH = 4 }; // sub-strings
++      const int HOST = 2, PORT = 3, PATH = 4; // sub-strings
+       boost::regex urlRegex ( R"(^(([^:\/?#]+):)?([^/]+)?(/[^#]*))",
+                               boost::regex::extended );
+       boost::smatch matchResult;

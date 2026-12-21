@@ -1,0 +1,12 @@
+diff --git a/libsrc/occ/occpkg.cpp b/libsrc/occ/occpkg.cpp
+--- a/libsrc/occ/occpkg.cpp
++++ b/libsrc/occ/occpkg.cpp
+@@ -477,7 +477,7 @@ namespace netgen
+ 
+ 		  //	      const_cast<TopoDS_Shape&> (occgeometry->fmap(nr)).Reverse();
+ 
+-		  Handle_ShapeBuild_ReShape rebuild = new ShapeBuild_ReShape;
++		  Handle(ShapeBuild_ReShape) rebuild = new ShapeBuild_ReShape;
+ 		  rebuild->Apply(occgeometry->shape);
+ 
+ 		  TopoDS_Shape sh;

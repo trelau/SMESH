@@ -38,3 +38,12 @@ diff --git a/src/NETGENPlugin/NETGENPlugin_Mesher.cxx b/src/NETGENPlugin/NETGENP
    }
  
  #ifdef NETGEN_V6
+@@ -2846,7 +2825,7 @@ namespace
+   {
+     SMESH_Comment str("Exception in netgen::OCCGenerateMesh()");
+     str << " at " << netgen::multithread.task
+-        << ": " << ex.DynamicType()->Name();
++        << ": " << OCC_FAILURE_TYPE_NAME( ex );
+     if ( ex.GetMessageString() && strlen( ex.GetMessageString() ))
+       str << ": " << ex.GetMessageString();
+     return str;

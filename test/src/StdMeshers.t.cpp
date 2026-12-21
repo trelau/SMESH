@@ -727,7 +727,11 @@ TEST_CASE("Mesh a box with layers of hexahedra along its faces.", "[StdMeshers][
     REQUIRE(totalVolume(*mesher.mesh) == Approx(1000.0));
 }
 
-TEST_CASE("Mesh a box with prisms.", "[StdMeshers][3D][Prism]") {
+// OCCT 8 evaluates an adaptor through EvalD0(), which upstream's adaptors of
+// the prism algorithm do not have, so the algorithm fails on OCCT 8.
+// patch/SMESH/src/StdMeshers/StdMeshers_Prism_3D.hxx.patch adds it. This case
+// and the next one pass on OCCT 7 without the patch.
+TEST_CASE("Mesh a box with prisms.", "[StdMeshers][3D][Prism][patch]") {
 
     Mesher mesher(BRepPrimAPI_MakeBox(10.0, 10.0, 10.0).Solid());
     mesher.add<StdMeshers_Regular_1D>();
@@ -742,7 +746,7 @@ TEST_CASE("Mesh a box with prisms.", "[StdMeshers][3D][Prism]") {
     REQUIRE(totalVolume(*mesher.mesh) == Approx(1000.0));
 }
 
-TEST_CASE("Mesh a cylinder with prisms.", "[StdMeshers][3D][Prism]") {
+TEST_CASE("Mesh a cylinder with prisms.", "[StdMeshers][3D][Prism][patch]") {
 
     Mesher mesher(BRepPrimAPI_MakeCylinder(5.0, 10.0).Solid());
     mesher.add<StdMeshers_Regular_1D>();
