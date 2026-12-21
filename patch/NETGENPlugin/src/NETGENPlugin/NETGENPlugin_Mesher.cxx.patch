@@ -1,0 +1,40 @@
+diff --git a/src/NETGENPlugin/NETGENPlugin_Mesher.cxx b/src/NETGENPlugin/NETGENPlugin_Mesher.cxx
+--- a/src/NETGENPlugin/NETGENPlugin_Mesher.cxx
++++ b/src/NETGENPlugin/NETGENPlugin_Mesher.cxx
+@@ -41,7 +41,7 @@
+ #include <SMESH_ComputeError.hxx>
+ #include <SMESH_ControlPnt.hxx>
+ #include <SMESH_File.hxx>
+-#include <SMESH_Gen_i.hxx>
++#include <SMESH_Gen.hxx>
+ #include <SMESH_Mesh.hxx>
+ #include <SMESH_MesherHelper.hxx>
+ #include <SMESH_subMesh.hxx>
+@@ -677,27 +677,6 @@ void NETGENPlugin_Mesher::SetParameters(const NETGENPlugin_Hypothesis* hyp)
+     // const char*
+     mparams.meshsizefilename= hyp->GetMeshSizeFile().empty() ? 0 : hyp->GetMeshSizeFile().c_str();
+ #endif
+-    const NETGENPlugin_Hypothesis::TLocalSize& localSizes = hyp->GetLocalSizesAndEntries();
+-    if ( !localSizes.empty() )
+-    {
+-      SMESH_Gen_i* smeshGen_i = SMESH_Gen_i::GetSMESHGen();
+-      NETGENPlugin_Hypothesis::TLocalSize::const_iterator it = localSizes.begin();
+-      for ( ; it != localSizes.end() ; it++)
+-      {
+-        std::string entry = (*it).first;
+-        double        val = (*it).second;
+-        // --
+-        GEOM::GEOM_Object_var aGeomObj;
+-        SALOMEDS::SObject_var aSObj = SMESH_Gen_i::GetSMESHGen()->getStudyServant()->FindObjectID( entry.c_str() );
+-        if ( !aSObj->_is_nil() ) {
+-          CORBA::Object_var obj = aSObj->GetObject();
+-          aGeomObj = GEOM::GEOM_Object::_narrow(obj);
+-          aSObj->UnRegister();
+-        }
+-        TopoDS_Shape S = smeshGen_i->GeomObjectToShape( aGeomObj.in() );
+-        setLocalSize(S, val);
+-      }
+-    }
+   }
+ 
+ #ifdef NETGEN_V6

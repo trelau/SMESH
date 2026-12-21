@@ -1,160 +1,100 @@
-name: Build Project
+# Build SMESH, install it, and run the tests against the installed package.
+name: CI
 
 on:
   push:
-    branches: ['*']
+    branches: [master]
   pull_request:
-    branches: ['*']
-  release:
-    types: [published]
+  workflow_dispatch:
+
+# A new push to a branch stops the run of the previous push.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build_linux:
-    name: Build (${{ matrix.os }})
+  build:
+    name: ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
     strategy:
+      # Let the other platforms finish when one fails.
       fail-fast: false
       matrix:
-        os: ['ubuntu-latest']
-        
+        include:
+          - os: windows-latest
+            # Visual C++ is set up below.
+            compilers: ""
+          - os: ubuntu-latest
+            compilers: c-compiler cxx-compiler
+          - os: macos-latest
+            compilers: c-compiler cxx-compiler
+    defaults:
+      run:
+        # A login shell, which activates the conda environment.
+        shell: bash -el {0}
+
     steps:
-      - name: "Clone SMESH"
-        uses: actions/checkout@v2
+      - uses: actions/checkout@v7
+
+      - name: Create the conda environment
+        uses: mamba-org/setup-micromamba@v3
         with:
-          submodules: 'recursive'
+          environment-file: environment.yml
+          create-args: ${{ matrix.compilers }}
+          cache-environment: true
 
-      - name: "Configure conda"
-        uses: conda-incubator/setup-miniconda@v2
-        with:        
-          miniforge-version: latest
-          use-mamba: true
-          channels: conda-forge
-
-      - name: "Install conda build"
-        shell: pwsh
-        run: mamba install conda-build python-patch 
-
-      - name: "Check conda"
-        shell: pwsh
-        run: |
-          conda info -a
-          conda list
-
-      - name: "Install Linux Dependencies"
-        run: |
-          sudo apt-get install -y libxext-dev
-          sudo ln -s /usr/lib/x86_64-linux-gnu/ /usr/lib64
-
-      - name: "Prepare sources"
-        shell: pwsh
-        run: |
-          python prepare.py
-
-      - name: "Run conda build"
-        shell: pwsh
-        run: |
-          mkdir conda
-          conda build ci/conda --output-folder conda
-
-      - name: "Upload conda package"
-        uses: actions/upload-artifact@v2
+      - name: Set up Visual C++
+        if: runner.os == 'Windows'
+        uses: TheMrMilchmann/setup-msvc-dev@v4
         with:
-          name: smesh-${{ matrix.os }}
-          path: conda
+          arch: x64
 
-  build_osx:
-    name: Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ['macos-latest']
-        
-    steps:
-      - name: "Clone SMESH"
-        uses: actions/checkout@v2
+      - name: Set the paths and the compiler
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # Paths with forward slashes, which both bash and CMake accept.
+            echo "DEPENDENCIES=$(cygpath -m "$CONDA_PREFIX")/Library" >> "$GITHUB_ENV"
+            echo "INSTALL=$(cygpath -m "$GITHUB_WORKSPACE")/install" >> "$GITHUB_ENV"
+            # The runner also has GCC, which CMake must not pick.
+            echo "CC=cl" >> "$GITHUB_ENV"
+            echo "CXX=cl" >> "$GITHUB_ENV"
+          else
+            echo "DEPENDENCIES=$CONDA_PREFIX" >> "$GITHUB_ENV"
+            echo "INSTALL=$GITHUB_WORKSPACE/install" >> "$GITHUB_ENV"
+          fi
+
+      - name: Cache the upstream sources
+        uses: actions/cache@v6
         with:
-          submodules: 'recursive'
+          path: external/*.tar.gz
+          key: sources-${{ runner.os }}-${{ hashFiles('sources.json') }}
 
-      - name: "Configure conda"
-        uses: conda-incubator/setup-miniconda@v2
-        with:        
-          miniforge-version: latest
-          use-mamba: true
-          channels: conda-forge
+      - name: Prepare the sources
+        run: python prepare.py
 
-      - name: "Install conda build"
-        shell: sh -l {0}
-        run: mamba install conda-build python-patch 
+      - name: Configure
+        run: >
+          cmake -G Ninja -S . -B build/release
+          -D CMAKE_BUILD_TYPE=Release
+          -D CMAKE_INSTALL_PREFIX="$INSTALL"
+          -D CMAKE_PREFIX_PATH="$DEPENDENCIES"
 
-      - name: "Check conda"
-        shell: sh -l {0}
-        run: |
-          conda info -a
-          conda list
+      - name: Build and install
+        # -k 0 goes on after an error, so that one run shows all of them.
+        run: cmake --build build/release --target install -- -k 0
 
-      - name: "Prepare sources"
-        shell: sh -l {0}
-        run: |
-          python prepare.py
+      - name: Configure the tests
+        run: >
+          cmake -G Ninja -S test -B build/test
+          -D CMAKE_BUILD_TYPE=Release
+          -D CMAKE_PREFIX_PATH="$INSTALL;$DEPENDENCIES"
 
-      - name: "Run conda build"
-        shell: sh -l {0}
-        run: |
-          mkdir conda
-          conda build ci/conda --output-folder conda
+      - name: Build the tests
+        run: cmake --build build/test -- -k 0
 
-      - name: "Upload conda package"
-        uses: actions/upload-artifact@v2
-        with:
-          name: smesh-${{ matrix.os }}
-          path: conda
-
-  build_windows:
-    name: Build (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ['windows-latest']
-        
-    steps:
-      - name: "Clone SMESH"
-        uses: actions/checkout@v2
-        with:
-          submodules: 'recursive'
-
-      - name: "Configure conda"
-        uses: conda-incubator/setup-miniconda@v2
-        with:        
-          miniforge-version: latest
-          use-mamba: true
-          channels: conda-forge
-
-      - name: "Install conda build"
-        shell: sh -l {0}
-        run: mamba install conda-build python-patch 
-
-      - name: "Check conda"
-        shell: sh -l {0}
-        run: |
-          conda info -a
-          conda list
-
-      - name: "Prepare sources"
-        shell: sh -l {0}
-        run: |
-          python prepare.py
-
-      - name: "Run conda build"
-        shell: sh -l {0}
-        run: |
-          mkdir conda
-          conda build ci/conda --output-folder conda
-
-      - name: "Upload conda package"
-        uses: actions/upload-artifact@v2
-        with:
-          name: smesh-${{ matrix.os }}
-          path: conda
-
+      - name: Run the tests
+        run: ctest --test-dir build/test --output-on-failure

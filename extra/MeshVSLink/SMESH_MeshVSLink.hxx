@@ -27,10 +27,6 @@
 #ifndef _SMESH_MeshVSLink_HeaderFile
 #define _SMESH_MeshVSLink_HeaderFile
 
-#if OCC_VERSION_HEX < 0x070000
-#include <Handle_SMESH_MeshVSLink.hxx>
-#endif
-
 #include <Standard.hxx>
 #include <TColStd_PackedMapOfInteger.hxx>
 #include <TColStd_HArray2OfInteger.hxx>
@@ -39,7 +35,6 @@
 #include <Standard_Boolean.hxx>
 #include <Standard_Integer.hxx>
 #include <MeshVS_EntityType.hxx>
-#include <Standard_Address.hxx>
 #include <TColStd_HArray1OfInteger.hxx>
 #include <Standard_Real.hxx>
 #include <Standard_Version.hxx>
@@ -48,9 +43,7 @@
 #include <SMESH_subMesh.hxx>
 #include <SMESH_Group.hxx>
 
-#if OCC_VERSION_HEX >= 0x070000
 DEFINE_STANDARD_HANDLE(SMESH_MeshVSLink, MeshVS_DataSource3D)
-#endif
 class SMESH_MeshVSLink : public MeshVS_DataSource3D {
 
   public:
@@ -119,11 +112,7 @@ class SMESH_MeshVSLink : public MeshVS_DataSource3D {
 
 	// Type management
 	//
-#if OCC_VERSION_HEX >= 0x070000
     DEFINE_STANDARD_RTTIEXT(SMESH_MeshVSLink,MeshVS_DataSource3D)
-#else
-    Standard_EXPORT const Handle(Standard_Type)& DynamicType() const;
-#endif
 
   protected:
 	// Methods PROTECTED
@@ -145,7 +134,5 @@ class SMESH_MeshVSLink : public MeshVS_DataSource3D {
 	SMESH_subMesh *mySubMesh;
 	SMESH_Group *myGroup;
 };
-#include <SMESH_MeshVSLink.ixx>
-// other Inline functions and methods (like "C++: function call" methods)
-//
+
 #endif

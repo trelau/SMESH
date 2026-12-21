@@ -1,0 +1,24 @@
+diff --git a/src/SMDS/SMDS_ElementFactory.cxx b/src/SMDS/SMDS_ElementFactory.cxx
+--- a/src/SMDS/SMDS_ElementFactory.cxx
++++ b/src/SMDS/SMDS_ElementFactory.cxx
+@@ -535,9 +535,9 @@ SMDS_ElementChunk::SMDS_ElementChunk( SMDS_ElementFactory* factory, smIdType id0
+   if ( !myFactory )
+     return;
+   if ( myFactory->myIsNodal )
+-    myElements = new SMDS_MeshNode[ theChunkSize ];
++    myNodeElements.resize(theChunkSize);
+   else
+-    myElements = new SMDS_MeshCell[ theChunkSize ];
++    myCellElements.resize(theChunkSize);
+ 
+   myUsedRanges.mySet.reserve(2);
+   mySubIDRanges.mySet.insert( _ShapeIDRange( 0, 0 ));
+@@ -553,7 +553,7 @@ SMDS_ElementChunk::SMDS_ElementChunk( SMDS_ElementFactory* factory, smIdType id0
+ 
+ SMDS_ElementChunk::~SMDS_ElementChunk()
+ {
+-  delete [] myElements;
++  // delete [] myElements;
+   myFactory->myChunksWithUnused.erase( this );
+ }
+ 

@@ -1,0 +1,12 @@
+diff --git a/src/NETGENPlugin/NETGENPlugin_NETGEN_2D_ONLY.hxx b/src/NETGENPlugin/NETGENPlugin_NETGEN_2D_ONLY.hxx
+--- a/src/NETGENPlugin/NETGENPlugin_NETGEN_2D_ONLY.hxx
++++ b/src/NETGENPlugin/NETGENPlugin_NETGEN_2D_ONLY.hxx
+@@ -43,7 +43,7 @@ class NETGENPlugin_Hypothesis_2D;
+  * the class is named NETGENPlugin_NETGEN_2D_ONLY. Renaming is useless as
+  * algorithm field "_name" can't be changed
+  */
+-class NETGENPlugin_NETGEN_2D_ONLY: public SMESH_2D_Algo
++class NETGENPLUGIN_EXPORT NETGENPlugin_NETGEN_2D_ONLY: public SMESH_2D_Algo
+ {
+ public:
+   NETGENPlugin_NETGEN_2D_ONLY(int hypId, SMESH_Gen* gen);

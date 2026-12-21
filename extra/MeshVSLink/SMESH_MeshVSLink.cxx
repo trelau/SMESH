@@ -41,9 +41,7 @@
 #include <TColgp_Array1OfVec.hxx>
 #include <TColStd_Array1OfReal.hxx>
 
-#if OCC_VERSION_HEX >= 0x070000
 IMPLEMENT_STANDARD_RTTIEXT(SMESH_MeshVSLink,MeshVS_DataSource3D)
-#endif
 
 #define MAX_SORT_NODE_COUNT 12
 
