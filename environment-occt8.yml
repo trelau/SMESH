@@ -8,6 +8,9 @@ channels:
 dependencies:
   - occt=8.0.2
   - vtk-base=9.6.1
+  # SMESH does not use it, but find_package(VTK) fails without it: the CMake
+  # files of vtk-base name its library.
+  - vtk-io-ffmpeg
   - libboost-devel
   - tbb-devel
   - zlib
