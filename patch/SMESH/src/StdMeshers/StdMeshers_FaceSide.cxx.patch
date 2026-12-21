@@ -1,0 +1,23 @@
+diff --git a/src/StdMeshers/StdMeshers_FaceSide.cxx b/src/StdMeshers/StdMeshers_FaceSide.cxx
+--- a/src/StdMeshers/StdMeshers_FaceSide.cxx
++++ b/src/StdMeshers/StdMeshers_FaceSide.cxx
+@@ -38,6 +38,8 @@
+ #include "SMESH_MeshEditor.hxx"
+ #include "SMESH_MesherHelper.hxx"
+ 
++#include <Basics_OCCTVersion.hxx>
++
+ #include <Adaptor2d_Curve2d.hxx>
+ #include <BRepAdaptor_CompCurve.hxx>
+ #include <BRep_Builder.hxx>
+@@ -1192,6 +1194,10 @@ struct Adaptor2dCurve2d : public Adaptor2d_Curve2d
+   const StdMeshers_FaceSide* mySide;
+   Adaptor2dCurve2d(const StdMeshers_FaceSide* faceSide):mySide(faceSide) {}
+   gp_Pnt2d Value(const Standard_Real U) const { return mySide->Value2d( U ); }
++#if OCC_VERSION_LARGE >= 0x08000000
++  // OCCT 8 may call EvalD0() in place of Value()
++  gp_Pnt2d EvalD0(const double U) const override { return mySide->Value2d( U ); }
++#endif
+   Standard_Real FirstParameter() const { return 0; }
+   Standard_Real LastParameter() const { return 1; }
+ };

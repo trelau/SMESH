@@ -1,0 +1,35 @@
+diff --git a/src/StdMeshers/StdMeshers_Adaptive1D.cxx b/src/StdMeshers/StdMeshers_Adaptive1D.cxx
+--- a/src/StdMeshers/StdMeshers_Adaptive1D.cxx
++++ b/src/StdMeshers/StdMeshers_Adaptive1D.cxx
+@@ -33,6 +33,7 @@
+ #include "SMESH_subMesh.hxx"
+ 
+ #include <Utils_SALOME_Exception.hxx>
++#include <Basics_OCCTVersion.hxx>
+ 
+ #include <BRepAdaptor_Curve.hxx>
+ #include <BRepAdaptor_Surface.hxx>
+@@ -47,6 +48,7 @@
+ #include <Poly_Array1OfTriangle.hxx>
+ #include <Poly_PolygonOnTriangulation.hxx>
+ #include <Poly_Triangulation.hxx>
++#include <TColStd_Array1OfInteger.hxx>
+ #include <TColgp_Array1OfPnt.hxx>
+ #include <TopExp.hxx>
+ #include <TopExp_Explorer.hxx>
+@@ -73,9 +75,15 @@ namespace // internal utils
+    */
+   struct BBox : public Bnd_B3d
+   {
++#if OCC_VERSION_LARGE < 0x08000000
+     gp_XYZ Center() const { return gp_XYZ( myCenter[0], myCenter[1], myCenter[2] ); }
+     gp_XYZ HSize()  const { return gp_XYZ( myHSize[0],  myHSize[1],  myHSize[2]  ); }
+     double Size()   const { return 2 * myHSize[0]; }
++#else
++    gp_XYZ Center() const { return gp_XYZ( Bnd_B3d::Center()[0], Bnd_B3d::Center()[1], Bnd_B3d::Center()[2] ); }
++    gp_XYZ HSize()  const { return gp_XYZ( Bnd_B3d::HSize()[0],  Bnd_B3d::HSize()[1],  Bnd_B3d::HSize()[2]  ); }
++    double Size()   const { return 2 * Bnd_B3d::HSize()[0]; }
++#endif
+   };
+   //================================================================================
+   /*!

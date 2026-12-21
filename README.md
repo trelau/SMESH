@@ -36,6 +36,8 @@ The version of this project is the SALOME version plus one number of its own, fo
     conda env create -f environment.yml
     conda activate smesh
 
+`environment-occt8.yml` is the same with OpenCASCADE 8. The build is tested with both.
+
 ## Build
 
 Prepare the sources. This downloads the upstream releases listed in `sources.json` into

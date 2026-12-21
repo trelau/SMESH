@@ -103,6 +103,16 @@ target_include_directories(nglib4smesh PUBLIC
     $<INSTALL_INTERFACE:${INSTALL_INCLUDEDIR}/netgen/general>
     $<INSTALL_INTERFACE:${INSTALL_INCLUDEDIR}/netgen/include>)
 target_compile_definitions(nglib4smesh PRIVATE OCCGEOMETRY)
+
+if(OpenCASCADE_MAJOR_VERSION GREATER_EQUAL 8)
+    # OCCT 8 removed headers that the sources and the installed headers of
+    # SALOME and Netgen include. extra/occt8 has headers of the same names
+    # that include what replaced them.
+    target_include_directories(nglib4smesh PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/extra/occt8>
+        $<INSTALL_INTERFACE:${INSTALL_INCLUDEDIR}/occt8>)
+    install(DIRECTORY extra/occt8/ DESTINATION ${INSTALL_INCLUDEDIR}/occt8)
+endif()
 # The Netgen headers need C++17, also in the programs that include them.
 target_compile_features(nglib4smesh PUBLIC cxx_std_17)
 

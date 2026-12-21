@@ -1,0 +1,29 @@
+diff --git a/src/NETGENPlugin/NETGENPlugin_NETGEN_3D.cxx b/src/NETGENPlugin/NETGENPlugin_NETGEN_3D.cxx
+--- a/src/NETGENPlugin/NETGENPlugin_NETGEN_3D.cxx
++++ b/src/NETGENPlugin/NETGENPlugin_NETGEN_3D.cxx
+@@ -60,6 +60,7 @@
+ #include <Standard_ErrorHandler.hxx>
+ 
+ #include <utilities.h>
++#include <Basics_OCCTVersion.hxx>
+ 
+ #include <list>
+ #include <vector>
+@@ -522,7 +523,7 @@ bool NETGENPlugin_NETGEN_3D::computeRunMesher(
+   {
+     SMESH_Comment str("Exception in  netgen::OCCGenerateMesh()");
+     str << " at " << netgen::multithread.task
+-        << ": " << ex.DynamicType()->Name();
++        << ": " << OCC_FAILURE_TYPE_NAME( ex );
+     if ( ex.GetMessageString() && strlen( ex.GetMessageString() ))
+       str << ": " << ex.GetMessageString();
+     error(str);
+@@ -726,7 +727,7 @@ bool NETGENPlugin_NETGEN_3D::compute(SMESH_Mesh&                     aMesh,
+   {
+     SMESH_Comment str("Exception in  netgen::OCCGenerateMesh()");
+     str << " at " << netgen::multithread.task
+-        << ": " << ex.DynamicType()->Name();
++        << ": " << OCC_FAILURE_TYPE_NAME( ex );
+     if ( ex.GetMessageString() && strlen( ex.GetMessageString() ))
+       str << ": " << ex.GetMessageString();
+     error(str);

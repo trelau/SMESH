@@ -19,13 +19,16 @@ permissions:
 
 jobs:
   build:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }}, OCCT ${{ matrix.occt }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 120
     strategy:
       # Let the other platforms finish when one fails.
       fail-fast: false
       matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        occt: [7, 8]
+        # What each platform and each OCCT version adds.
         include:
           - os: windows-latest
             # Visual C++ is set up below.
@@ -34,6 +37,10 @@ jobs:
             compilers: c-compiler cxx-compiler
           - os: macos-latest
             compilers: c-compiler cxx-compiler
+          - occt: 7
+            environment: environment.yml
+          - occt: 8
+            environment: environment-occt8.yml
     defaults:
       run:
         # A login shell, which activates the conda environment.
@@ -45,7 +52,7 @@ jobs:
       - name: Create the conda environment
         uses: mamba-org/setup-micromamba@v3
         with:
-          environment-file: environment.yml
+          environment-file: ${{ matrix.environment }}
           create-args: ${{ matrix.compilers }}
           cache-environment: true
 
@@ -82,7 +89,7 @@ jobs:
 
       - name: Pack the source archive
         # The files of the repository plus the prepared sources: what a
-        # release offers, to build without downloads. The Linux job builds
+        # release offers, to build without downloads. The Linux jobs build
         # from the archive, so that every run tests it.
         if: runner.os == 'Linux'
         run: |
@@ -120,7 +127,8 @@ jobs:
         run: ctest --test-dir build/test --output-on-failure
 
       - name: Upload the source archive
-        if: runner.os == 'Linux'
+        # Once: the archive is the same for both OCCT versions.
+        if: runner.os == 'Linux' && matrix.occt == 7
         uses: actions/upload-artifact@v7
         with:
           name: source-archive

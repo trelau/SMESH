@@ -8,7 +8,7 @@
 #include <MeshVS_HArray1OfSequenceOfInteger.hxx>
 #include <TColStd_Array1OfInteger.hxx>
 #include <TColStd_Array1OfReal.hxx>
-#include <TColStd_MapIteratorOfPackedMapOfInteger.hxx>
+#include <TColStd_PackedMapOfInteger.hxx>
 
 #include <SMDS_MeshElement.hxx>
 #include <SMDS_MeshNode.hxx>
@@ -48,7 +48,7 @@ TEST_CASE("Read the elements of a mesh through the MeshVS data source.", "[MeshV
     int links = 0;
     int faces = 0;
     int volumes = 0;
-    for (TColStd_MapIteratorOfPackedMapOfInteger it(link->GetAllElements()); it.More(); it.Next()) {
+    for (TColStd_PackedMapOfInteger::Iterator it(link->GetAllElements()); it.More(); it.Next()) {
         const int id = it.Key();
         const SMDS_MeshElement* element = meshDS->FindElement(id);
         REQUIRE(element != nullptr);

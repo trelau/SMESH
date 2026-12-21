@@ -1,0 +1,15 @@
+diff --git a/src/Basics/Basics_OCCTVersion.hxx b/src/Basics/Basics_OCCTVersion.hxx
+--- a/src/Basics/Basics_OCCTVersion.hxx
++++ b/src/Basics/Basics_OCCTVersion.hxx
+@@ -48,4 +48,11 @@
+ #  endif
+ #endif
+ 
++// The name of the type of a Standard_Failure. OCCT 8 replaced DynamicType().
++#if OCC_VERSION_LARGE < 0x08000000
++#  define OCC_FAILURE_TYPE_NAME(ex) (ex).DynamicType()->Name()
++#else
++#  define OCC_FAILURE_TYPE_NAME(ex) (ex).ExceptionType()
++#endif
++
+ #endif // BASICS_OCCTVERSION_HXX
