@@ -73,7 +73,7 @@ diff --git a/src/SMESH/SMESH_Mesh.cxx b/src/SMESH/SMESH_Mesh.cxx
  
    return (int) status;
 + #else
-+  return 0;
++  throw SALOME_Exception("MED files are not supported: SMESH was built without MED");
 + #endif
  }
  
@@ -111,7 +111,7 @@ diff --git a/src/SMESH/SMESH_Mesh.cxx b/src/SMESH/SMESH_Mesh.cxx
  
  //================================================================================
  /*!
-@@ -1611,10 +1600,12 @@ void SMESH_Mesh::ExportMED(const char *        theFile,
+@@ -1611,10 +1600,14 @@ void SMESH_Mesh::ExportMED(const char *        theFile,
                             double              theZTolerance,
                             bool                theSaveNumbers)
  {
@@ -120,6 +120,8 @@ diff --git a/src/SMESH/SMESH_Mesh.cxx b/src/SMESH/SMESH_Mesh.cxx
    DriverMED_W_SMESHDS_Mesh writer;
    writer.SetFile( theFile, theVersion );
    this->exportMEDCommmon( writer, theMeshName, theAutoGroups, theMeshPart, theAutoDimension, theAddODOnVertices, theZTolerance, theSaveNumbers );
++#else
++  throw SALOME_Exception("MED files are not supported: SMESH was built without MED");
 +#endif
  }
  

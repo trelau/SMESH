@@ -1,9 +1,11 @@
 # Build SMESH, install it, and run the tests against the installed package.
+# A tag v<version> also makes a draft release with the source archive.
 name: CI
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -59,12 +61,14 @@ jobs:
             # Paths with forward slashes, which both bash and CMake accept.
             echo "DEPENDENCIES=$(cygpath -m "$CONDA_PREFIX")/Library" >> "$GITHUB_ENV"
             echo "INSTALL=$(cygpath -m "$GITHUB_WORKSPACE")/install" >> "$GITHUB_ENV"
+            echo "SOURCE=$(cygpath -m "$GITHUB_WORKSPACE")" >> "$GITHUB_ENV"
             # The runner also has GCC, which CMake must not pick.
             echo "CC=cl" >> "$GITHUB_ENV"
             echo "CXX=cl" >> "$GITHUB_ENV"
           else
             echo "DEPENDENCIES=$CONDA_PREFIX" >> "$GITHUB_ENV"
             echo "INSTALL=$GITHUB_WORKSPACE/install" >> "$GITHUB_ENV"
+            echo "SOURCE=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
           fi
 
       - name: Cache the upstream sources
@@ -76,9 +80,25 @@ jobs:
       - name: Prepare the sources
         run: python prepare.py
 
+      - name: Pack the source archive
+        # The files of the repository plus the prepared sources: what a
+        # release offers, to build without downloads. The Linux job builds
+        # from the archive, so that every run tests it.
+        if: runner.os == 'Linux'
+        run: |
+          version=$(sed -n 's/^project(SMESH VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          name=smesh-$version
+          git archive --format=tar --prefix="$name/" -o "$name.tar" HEAD
+          # gzip comes last: files cannot be added to a compressed archive.
+          tar --append --file="$name.tar" --owner=0 --group=0 --transform="s,^src,$name/src," src
+          gzip -9 "$name.tar"
+          tar -xzf "$name.tar.gz" -C "$RUNNER_TEMP"
+          echo "ARCHIVE=$name.tar.gz" >> "$GITHUB_ENV"
+          echo "SOURCE=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+
       - name: Configure
         run: >
-          cmake -G Ninja -S . -B build/release
+          cmake -G Ninja -S "$SOURCE" -B build/release
           -D CMAKE_BUILD_TYPE=Release
           -D CMAKE_INSTALL_PREFIX="$INSTALL"
           -D CMAKE_PREFIX_PATH="$DEPENDENCIES"
@@ -89,7 +109,7 @@ jobs:
 
       - name: Configure the tests
         run: >
-          cmake -G Ninja -S test -B build/test
+          cmake -G Ninja -S "$SOURCE/test" -B build/test
           -D CMAKE_BUILD_TYPE=Release
           -D CMAKE_PREFIX_PATH="$INSTALL;$DEPENDENCIES"
 
@@ -98,3 +118,38 @@ jobs:
 
       - name: Run the tests
         run: ctest --test-dir build/test --output-on-failure
+
+      - name: Upload the source archive
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-archive
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  release:
+    name: Draft release
+    # For a tag, once every platform has built and passed the tests.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: source-archive
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(sed -n 's/^project(SMESH VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match the version $version in CMakeLists.txt."
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "smesh-$version.tar.gz" \
+            --draft --verify-tag --title "Release $version" --generate-notes
