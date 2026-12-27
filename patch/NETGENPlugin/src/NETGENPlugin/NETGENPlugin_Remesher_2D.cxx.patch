@@ -1,0 +1,14 @@
+diff --git a/src/NETGENPlugin/NETGENPlugin_Remesher_2D.cxx b/src/NETGENPlugin/NETGENPlugin_Remesher_2D.cxx
+--- a/src/NETGENPlugin/NETGENPlugin_Remesher_2D.cxx
++++ b/src/NETGENPlugin/NETGENPlugin_Remesher_2D.cxx
+@@ -589,7 +589,9 @@ bool NETGENPlugin_Remesher_2D::Compute(SMESH_Mesh&         theMesh,
+   NETGENPlugin_NetgenLibWrapper ngLib;
+   netgen::Mesh *        ngMesh = (netgen::Mesh*) ngLib._ngMesh;
+   Ng_STL_Geometry *   ngStlGeo = Ng_STL_NewGeometry();
+-  netgen::STLTopology* stlTopo = (netgen::STLTopology*) ngStlGeo;
++  // STLTopology is the second base class of STLGeometry in Netgen 6, so the
++  // conversion must go through STLGeometry
++  netgen::STLTopology* stlTopo = (netgen::STLGeometry*) ngStlGeo;
+   netgen::multithread.terminate = 0;
+ 
+   const NETGENPlugin_RemesherHypothesis_2D* hyp =
