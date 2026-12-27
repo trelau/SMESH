@@ -1,0 +1,21 @@
+# The conda environment that SMESH is built and tested with on OpenCASCADE 8.
+# environment.yml is the one for OpenCASCADE 7, and says how to add a compiler.
+#
+#     conda env create -f environment-occt8.yml
+name: smesh-occt8
+channels:
+  - conda-forge
+dependencies:
+  - occt=8.0.2
+  - vtk-base=9.6.1
+  # SMESH does not use it, but find_package(VTK) fails without it: the CMake
+  # files of vtk-base name its library.
+  - vtk-io-ffmpeg
+  - libboost-devel
+  - tbb-devel
+  - zlib
+  # The tests use the Catch2 v2 API.
+  - catch2=2
+  - cmake
+  - ninja
+  - python

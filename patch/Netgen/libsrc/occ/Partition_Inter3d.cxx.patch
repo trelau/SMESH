@@ -1,0 +1,19 @@
+diff --git a/libsrc/occ/Partition_Inter3d.cxx b/libsrc/occ/Partition_Inter3d.cxx
+--- a/libsrc/occ/Partition_Inter3d.cxx
++++ b/libsrc/occ/Partition_Inter3d.cxx
+@@ -46,6 +46,7 @@
+ #include <TopExp_Explorer.hxx>
+ 
+ #include <TopOpeBRepTool_BoxSort.hxx>
++#include <TopTools_IndexedMapOfShape.hxx>
+ #include <TopTools_DataMapIteratorOfDataMapOfShapeListOfShape.hxx>
+ #include <TopTools_ListIteratorOfListOfShape.hxx>
+ #include <TopTools_ListOfShape.hxx>
+@@ -74,6 +75,7 @@
+ #include <Geom_TrimmedCurve.hxx>
+ #include <Precision.hxx>
+ #include <TColStd_MapOfInteger.hxx>
++#include <TColStd_ListOfInteger.hxx>
+ #include <TopOpeBRepBuild_Builder.hxx>
+ #include <TopOpeBRepDS_BuildTool.hxx>
+ #include <TopOpeBRepDS_CurveExplorer.hxx>
