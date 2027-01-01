@@ -1,0 +1,28 @@
+diff --git a/src/DriverUNV/UNV2412_Structure.cxx b/src/DriverUNV/UNV2412_Structure.cxx
+--- a/src/DriverUNV/UNV2412_Structure.cxx
++++ b/src/DriverUNV/UNV2412_Structure.cxx
+@@ -210,7 +210,7 @@ void UNV2412::Read(std::ifstream& in_stream, TDataSet& theDataSet)
+   while( !in_stream.eof())
+   {
+     in_stream >> aRec.label ;
+-    if (aRec.label == -1)
++    if (aRec.label == -1 || in_stream.eof())
+       // end of dataset is reached
+       break;
+     
+@@ -220,6 +220,7 @@ void UNV2412::Read(std::ifstream& in_stream, TDataSet& theDataSet)
+     in_stream>>aRec.mat_prop_tab_num;
+     in_stream>>aRec.color;
+     in_stream>>n_nodes;
++    check_record( in_stream, _label_dataset );
+ 
+     if(IsBeam(aRec.fe_descriptor_id)){
+       in_stream>>aRec.beam_orientation;
+@@ -231,6 +232,7 @@ void UNV2412::Read(std::ifstream& in_stream, TDataSet& theDataSet)
+     for(int j=0; j < n_nodes; j++)
+       // read node labels
+       in_stream>>aRec.node_labels[j];             
++    check_record( in_stream, _label_dataset );
+ 
+     theDataSet.push_back(aRec);
+   }

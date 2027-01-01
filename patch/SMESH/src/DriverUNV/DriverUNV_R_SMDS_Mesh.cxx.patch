@@ -1,0 +1,31 @@
+diff --git a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx b/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
+--- a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
++++ b/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
+@@ -95,11 +95,13 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
+ {
+   Kernel_Utils::Localizer loc;
+   Status aResult = DRS_OK;
++  // Binary mode: in text mode on Windows, tellg() can be wrong in a file with
++  // LF line endings, and UNV2411::Read() goes back to what it returned.
+ #if defined(WIN32) && defined(UNICODE)
+   std::wstring aFile = Kernel_Utils::utf8_decode_s(myFile);
+-  std::ifstream in_stream(aFile.c_str());
++  std::ifstream in_stream(aFile.c_str(), std::ios::in | std::ios::binary);
+ #else
+-  std::ifstream in_stream(myFile.c_str());
++  std::ifstream in_stream(myFile.c_str(), std::ios::in | std::ios::binary);
+ #endif
+   try
+   {
+@@ -465,9 +467,11 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
+   }
+   catch(const std::exception& exc){
+     INFOS("Follow exception was caught:\n\t"<<exc.what());
++    aResult = DRS_FAIL;
+   }
+   catch(...){
+     INFOS("Unknown exception was caught !!!");
++    aResult = DRS_FAIL;
+   }
+   if (myMesh)
+   {

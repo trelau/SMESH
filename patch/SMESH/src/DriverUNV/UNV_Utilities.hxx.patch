@@ -1,0 +1,21 @@
+diff --git a/src/DriverUNV/UNV_Utilities.hxx b/src/DriverUNV/UNV_Utilities.hxx
+--- a/src/DriverUNV/UNV_Utilities.hxx
++++ b/src/DriverUNV/UNV_Utilities.hxx
+@@ -86,6 +86,17 @@ namespace UNV {
+     return false;
+   }
+ 
++  /**
++   * Throws if the last record of dataset \p ds_name could not be read.
++   * The stream then stays where it is, which may not be its end, so a loop
++   * that only checks for the end of the file would never stop.
++   */
++  inline void check_record(const std::istream& in_file, const std::string& ds_name)
++  {
++    if ( in_file.fail() )
++      throw std::runtime_error("ERROR: Invalid record in dataset " + ds_name + "!");
++  }
++
+   /**
+    * Method for converting exponential notation
+    * from "D" to "e", for example

@@ -31,25 +31,9 @@
 
 #include "HexaBox.hxx"
 #include "Mesher.hxx"
+#include "TemporaryFile.hxx"
 
 namespace {
-
-// A file in the temporary directory that is deleted at the end of the test.
-struct TemporaryFile {
-    std::filesystem::path path;
-
-    explicit TemporaryFile(const std::string& name)
-        : path(std::filesystem::temp_directory_path() / name) {
-        std::filesystem::remove(path);
-    }
-
-    ~TemporaryFile() {
-        std::error_code ignored;
-        std::filesystem::remove(path, ignored);
-    }
-
-    std::string name() const { return path.string(); }
-};
 
 // The first sub-shape of a type.
 TopoDS_Shape firstSubShape(const TopoDS_Shape& shape, TopAbs_ShapeEnum type) {
