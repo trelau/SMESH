@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <fstream>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -89,6 +90,32 @@ TEST_CASE("Read a UNV file with any line endings.", "[DriverUNV][Group][patch]")
     REQUIRE(mesh->GetMeshDS()->FindNode(4)->Z() == 1.);
     REQUIRE(mesh->NbGroup() == 1);
     REQUIRE(std::string(mesh->GetGroup(mesh->GetGroupIds().front())->GetName()) == "inside");
+}
+
+// Needs the patch of UNV2417_Structure.cxx: the name kept the "\r" of a CRLF
+// file, and removing it later also removed the "_" of the suffix.
+TEST_CASE("Read a UNV group of nodes and elements with any line endings.",
+          "[DriverUNV][Group][patch]") {
+
+    const std::string newline = GENERATE("\n", "\r\n");
+
+    // Add node 1 to the group, which is then read as two groups.
+    std::vector<std::string> lines = smallUNV;
+    REQUIRE(lines.at(36) == "inside");
+    lines.at(35).back() = '2';
+    lines.at(37) = "         7         1         0         0" + lines.at(37);
+
+    TemporaryFile file("smesh_test_mixed_group.unv");
+    writeLines(file, lines, newline);
+
+    SMESH_Gen gen;
+    std::unique_ptr<SMESH_Mesh> mesh(gen.CreateMesh(true));
+    mesh->UNVToMesh(file.name().c_str());
+
+    std::set<std::string> names;
+    for (int id : mesh->GetGroupIds())
+        names.insert(mesh->GetGroup(id)->GetName());
+    REQUIRE(names == std::set<std::string>{"inside_Nodes", "inside_Volumes"});
 }
 
 // Needs the patches of UNV_Utilities.hxx and UNV24*_Structure.cxx: a record

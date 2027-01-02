@@ -17,15 +17,3 @@ diff --git a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx b/src/DriverUNV/DriverUNV_R
  #endif
    try
    {
-@@ -465,9 +467,11 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
-   }
-   catch(const std::exception& exc){
-     INFOS("Follow exception was caught:\n\t"<<exc.what());
-+    aResult = DRS_FAIL;
-   }
-   catch(...){
-     INFOS("Unknown exception was caught !!!");
-+    aResult = DRS_FAIL;
-   }
-   if (myMesh)
-   {
