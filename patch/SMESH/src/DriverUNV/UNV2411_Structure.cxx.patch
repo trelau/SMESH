@@ -1,0 +1,20 @@
+diff --git a/src/DriverUNV/UNV2411_Structure.cxx b/src/DriverUNV/UNV2411_Structure.cxx
+--- a/src/DriverUNV/UNV2411_Structure.cxx
++++ b/src/DriverUNV/UNV2411_Structure.cxx
+@@ -94,7 +94,7 @@ void UNV2411::Read(std::ifstream& in_stream, TDataSet& theDataSet)
+   {
+     TRecord aRec;
+     in_stream >> aRec.label ;
+-    if ( aRec.label == -1 ) {
++    if ( aRec.label == -1 || in_stream.eof() ) {
+       // end of dataset is reached
+       break;
+     }
+@@ -111,6 +111,7 @@ void UNV2411::Read(std::ifstream& in_stream, TDataSet& theDataSet)
+       in_stream>>num_buf;
+       aRec.coord[d] = D_to_e(num_buf);
+     }
++    check_record( in_stream, _label_dataset );
+ 
+     theDataSet.push_back(aRec);
+   }

@@ -1,0 +1,32 @@
+diff --git a/src/DriverUNV/UNV2417_Structure.cxx b/src/DriverUNV/UNV2417_Structure.cxx
+--- a/src/DriverUNV/UNV2417_Structure.cxx
++++ b/src/DriverUNV/UNV2417_Structure.cxx
+@@ -70,7 +70,7 @@ void UNV2417::ReadGroup(const std::string& myGroupLabel, std::ifstream& in_strea
+   TGroupId aId;
+   for(; !in_stream.eof();){
+     in_stream >> aId ;
+-    if(aId == -1){
++    if(aId == -1 || in_stream.eof()){
+       // end of dataset is reached
+       break;
+     }
+@@ -85,9 +85,9 @@ void UNV2417::ReadGroup(const std::string& myGroupLabel, std::ifstream& in_strea
+     in_stream>>aTmp;
+     in_stream>>aTmp;
+     in_stream>>n_nodes;
++    check_record( in_stream, myGroupLabel );
+ 
+-    std::getline(in_stream, aRec.GroupName, '\n'); // Finalise previous reading
+-    std::getline(in_stream, aRec.GroupName, '\n');
++    aRec.GroupName = read_line( in_stream );
+ 
+     int aElType;
+     int aElId;
+@@ -115,6 +115,7 @@ void UNV2417::ReadGroup(const std::string& myGroupLabel, std::ifstream& in_strea
+         break;
+       }
+     }
++    check_record( in_stream, myGroupLabel );
+     theDataSet.insert(TDataSet::value_type(aId,aRec));
+   }
+ 

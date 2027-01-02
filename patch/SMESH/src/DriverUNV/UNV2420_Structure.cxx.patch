@@ -1,0 +1,20 @@
+diff --git a/src/DriverUNV/UNV2420_Structure.cxx b/src/DriverUNV/UNV2420_Structure.cxx
+--- a/src/DriverUNV/UNV2420_Structure.cxx
++++ b/src/DriverUNV/UNV2420_Structure.cxx
+@@ -59,7 +59,7 @@ void UNV2420::Read(std::ifstream& in_stream,
+ 
+     // Record 3
+     in_stream >> aRec.coord_sys_label;
+-    if ( aRec.coord_sys_label == -1 ) // end of dataset is reached
++    if ( aRec.coord_sys_label == -1 || in_stream.eof() ) // end of dataset is reached
+       break;
+     in_stream >> aRec.coord_sys_type;
+     in_stream >> aRec.coord_sys_color;
+@@ -73,6 +73,7 @@ void UNV2420::Read(std::ifstream& in_stream,
+         in_stream >> num_buf;
+         aRec.matrix[row][i] = D_to_e(num_buf);
+       }
++    check_record( in_stream, _label_dataset );
+     // Store a CS data only if it requires conversion into the global Cartesian CS
+     if ( aRec.coord_sys_type != 0 || !aRec.isIdentityMatrix() ) // 0 - Cartesian CS
+       theDataSet.push_back( aRec );

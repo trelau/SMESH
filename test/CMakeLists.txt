@@ -36,3 +36,7 @@ foreach(source ${sources})
             ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:$<TARGET_FILE_DIR:SMESH::SMESH>")
     endif()
 endforeach()
+
+# Without the patches of SMESH/src/DriverUNV these tests take memory until
+# they are stopped.
+set_tests_properties(DriverUNV PROPERTIES TIMEOUT 20)
