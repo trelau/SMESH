@@ -1,7 +1,36 @@
 diff --git a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx b/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
 --- a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
 +++ b/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx
-@@ -95,11 +95,13 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
+@@ -84,6 +84,28 @@ namespace
+   }
+ }
+ 
++/*!
++ * \brief Return the number of nodes that Perform() reads of a face or a volume
++ */
++static size_t minNbNodes( int fe_descriptor_id )
++{
++  switch ( fe_descriptor_id ) {
++  case 41: case 51: case 61: case 74: case 81: case 91: return 3;  // linear triangle
++  case 42: case 52: case 62: case 72: case 82: case 92: return 6;  // parabolic triangle
++  case 44: case 54: case 64: case 71: case 84: case 94: return 4;  // linear quadrilateral
++  case 45: case 55: case 65: case 75: case 85: case 95: return 8;  // parabolic quadrilateral
++  case 111:           return 4;  // TET4
++  case 118:           return 10; // TET10
++  case 112:           return 6;  // PRISM6
++  case 113:           return 15; // PRISM15
++  case 115:           return 8;  // HEX8
++  case 116:           return 20; // HEX20
++  case 119: case 312: return 5;  // PIRA5
++  case 114:           return 13; // PIRA13
++  }
++  return 0;
++}
++
+ DriverUNV_R_SMDS_Mesh::~DriverUNV_R_SMDS_Mesh()
+ {
+   TGroupNamesMap::iterator grp2name = myGroupNames.begin();
+@@ -95,11 +117,13 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
  {
    Kernel_Utils::Localizer loc;
    Status aResult = DRS_OK;
@@ -17,3 +46,15 @@ diff --git a/src/DriverUNV/DriverUNV_R_SMDS_Mesh.cxx b/src/DriverUNV/DriverUNV_R
  #endif
    try
    {
+@@ -166,7 +190,10 @@ Driver_Mesh::Status DriverUNV_R_SMDS_Mesh::Perform()
+       {
+         SMDS_MeshElement* anElement = NULL;
+         const TRecord& aRec = *anIter;
+-        if(IsBeam(aRec.fe_descriptor_id)) {
++        if(aRec.node_labels.size() < minNbNodes(aRec.fe_descriptor_id)) {
++          // too few nodes: skip the element
++        }
++        else if(IsBeam(aRec.fe_descriptor_id)) {
+           switch ( aRec.node_labels.size() ) {
+           case 2: // edge with two nodes
+             //MESSAGE("add edge " << aLabel << " " << aRec.node_labels[0] << " " << aRec.node_labels[1]);
