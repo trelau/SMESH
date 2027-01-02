@@ -2,6 +2,7 @@
 
 #include <catch2/catch.hpp>
 
+#include <algorithm>
 #include <cstddef>
 #include <fstream>
 #include <memory>
@@ -142,6 +143,47 @@ TEST_CASE("Reading a damaged UNV file ends.", "[DriverUNV][patch]") {
     REQUIRE(mesh->NbNodes() == damage.nodes);
     REQUIRE(mesh->NbTetras() == damage.elements);
     REQUIRE(mesh->NbGroup() == 0);
+}
+
+// Needs the patch of DriverUNV_R_SMDS_Mesh.cxx, without which the nodes are
+// read past the end of the list. That crashes when the list is empty.
+TEST_CASE("Skip a UNV element with too few nodes.", "[DriverUNV][patch]") {
+
+    // One type of each shape, and the number of its nodes.
+    struct Type { int id; int nodes; };
+    const Type type = GENERATE(Type{91, 3}, Type{92, 6}, Type{94, 4}, Type{95, 8},
+                               Type{111, 4}, Type{118, 10}, Type{112, 6}, Type{113, 15},
+                               Type{115, 8}, Type{116, 20}, Type{312, 5},
+                               Type{114, 13});
+    const int missing = GENERATE(0, 1, 100);
+    const int nodes = std::max(type.nodes - missing, 0);
+    CAPTURE(type.id, nodes);
+
+    std::vector<std::string> lines = {"    -1", "  2411"};
+    for (int i = 1; i <= 20; ++i) {
+        lines.push_back(std::to_string(i) + " 1 1 11");
+        lines.push_back(std::to_string(i) + ".0 0.0 0.0");
+    }
+    lines.insert(lines.end(), {"    -1", "    -1", "  2412"});
+    lines.push_back("1 " + std::to_string(type.id) + " 2 1 7 " + std::to_string(nodes));
+    std::string labels;
+    for (int i = 1; i <= nodes; ++i)
+        labels += " " + std::to_string(i);
+    lines.push_back(labels);
+    // The element after it is read in any case.
+    lines.insert(lines.end(), {"2 111 2 1 7 4", "1 2 3 4", "    -1"});
+
+    TemporaryFile file("smesh_test_short_element.unv");
+    writeLines(file, lines, "\n");
+
+    SMESH_Gen gen;
+    std::unique_ptr<SMESH_Mesh> mesh(gen.CreateMesh(true));
+    mesh->UNVToMesh(file.name().c_str());
+
+    REQUIRE(mesh->NbNodes() == 20);
+    // Count the elements: their IDs change when one is skipped.
+    REQUIRE(mesh->GetMeshDS()->GetMeshInfo().NbElements() == (missing == 0 ? 2 : 1));
+    REQUIRE(mesh->NbTetras(ORDER_LINEAR) == (missing == 0 && type.id == 111 ? 2 : 1));
 }
 
 TEST_CASE("Read a UNV file without the end of its last dataset.", "[DriverUNV][Group]") {
